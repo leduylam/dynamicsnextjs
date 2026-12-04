@@ -3,8 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  # 04/12/2026 (anh: "chỉnh để chạy ít lại"): KHÔNG chạy mỗi lần push nữa — hết 2.000 phút Actions miễn phí sau 4 ngày.
+  # CI chỉ chạy khi được gọi: cổng deploy `scripts/check-ci.sh` tự kích hoạt cho commit sắp deploy, hoặc `gh workflow run CI --ref <nhánh>`.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
