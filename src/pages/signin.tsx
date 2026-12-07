@@ -5,6 +5,8 @@ import PageHeader from "@components/ui/page-header";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import { useAuth } from "@contexts/auth/auth-context";
+import { GetStaticProps } from "next";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -34,3 +36,9 @@ export default function SignInPage() {
 }
 
 SignInPage.Layout = Layout;
+
+export const getStaticProps: GetStaticProps = async ({ locale }) => ({
+  props: {
+    ...(await serverSideTranslations(locale ?? "en", ["common", "forms", "footer"])),
+  },
+});

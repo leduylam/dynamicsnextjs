@@ -13,6 +13,7 @@ import {
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { getCategory } from "@framework/category/get-category-server";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "next-i18next";
 const social = [
   {
     id: 0,
@@ -39,6 +40,7 @@ const social = [
 
 const MobileMenu = () => {
   const [activeMenus, setActiveMenus] = useState<any>([]);
+  const { t } = useTranslation("common");
   const { data: category } = useQuery({
     queryKey: [API_ENDPOINTS.CATEGORIES_SERVER],
     queryFn: getCategory,
@@ -194,7 +196,7 @@ const MobileMenu = () => {
               target="_blank"
               key={index}
             >
-              <span className="sr-only">{`${item.title}`}</span>
+              <span className="sr-only">{t(item.title)}</span>
               {item.icon}
             </a>
           ))}
