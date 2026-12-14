@@ -10,6 +10,7 @@ import {
 import { GetServerSideProps } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import { useEffect, useState } from "react";
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
   try {
@@ -35,6 +36,7 @@ export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
   }
 };
 export default function ShopsPage() {
+  const { t } = useTranslation("common");
   const { query } = useRouter();
   const [options, setOptions] = useState([
     { name: "Provinces", value: "options" },
@@ -63,7 +65,7 @@ export default function ShopsPage() {
   }, [query]);
   return (
     <>
-      <PageHeader pageHeader="Retailer locator" />
+      <PageHeader pageHeader={t("text-retailer-locator")} />
       <div className="mt-12 lg:mt-14 xl:mt-16 lg:py-1 xl:py-0 border-b border-gray-300 px-4 md:px-10 lg:px-7 xl:px-16 2xl:px-24 3xl:px-32 pb-9 md:pb-14 lg:pb-16 2xl:pb-20 3xl:pb-24">
         <Container>
           <div className="flex items-center justify-between mb-4">

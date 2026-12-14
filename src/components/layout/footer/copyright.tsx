@@ -3,6 +3,7 @@ import { siteSettings } from "@settings/site-settings";
 import { AiOutlineArrowUp } from "react-icons/ai";
 import cn from "classnames";
 import Link from "@components/ui/link";
+import { useTranslation } from "next-i18next";
 
 interface CopyrightProps {
   payment?: {
@@ -17,6 +18,7 @@ interface CopyrightProps {
 }
 const year = new Date().getFullYear();
 const Copyright: React.FC<CopyrightProps> = ({ payment, variant }) => {
+  const { t } = useTranslation("common");
   return (
     <div className="pt-5 pb-16 mb-2 border-t border-gray-300 sm:pb-20 md:pb-5 sm:mb-0">
       <Container
@@ -65,7 +67,7 @@ const Copyright: React.FC<CopyrightProps> = ({ payment, variant }) => {
 
         {variant === "contemporary" && (
           <p className="text-sm font-semibold leading-[19px] text-[#212121] cursor-pointer">
-            <Link href="#siteHeader">Scroll to top</Link>
+            <Link href="#siteHeader">{t("text-scroll-to-top")}</Link>
             <AiOutlineArrowUp className="inline ltr:ml-3 rtl:mr-3" />
           </p>
         )}
