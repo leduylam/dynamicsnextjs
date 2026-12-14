@@ -39,7 +39,7 @@ export default function ShopsPage() {
   const { t } = useTranslation("common");
   const { query } = useRouter();
   const [options, setOptions] = useState([
-    { name: "Provinces", value: "options" },
+    { name: t("text-provinces"), value: "options" },
   ]);
   const {
     isFetching: isLoading,
@@ -70,7 +70,7 @@ export default function ShopsPage() {
         <Container>
           <div className="flex items-center justify-between mb-4">
             <div className="flex-shrink-0 text-body text-xs md:text-sm leading-4 ltr:pr-4 rtl:pl-4 ltr:md:mr-6 rtl:md:ml-6 ltr:pl-2 rtl:pr-2 hidden lg:block">
-              {totalCount} items
+              {totalCount} {t("text-items")}
             </div>
             <ListBox options={options} />
           </div>

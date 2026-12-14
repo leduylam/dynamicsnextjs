@@ -5,6 +5,7 @@ import MenuIcon from "@components/icons/menu-icon";
 import HomeIcon from "@components/icons/home-icon";
 import { useUI } from "@contexts/ui.context";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import { ROUTES } from "@utils/routes";
 import dynamic from "next/dynamic";
 import { Drawer } from "@components/common/drawer/drawer";
@@ -43,6 +44,7 @@ const BottomNavigation: React.FC = () => {
 
   
 
+  const { t } = useTranslation("common");
   const { locale } = useRouter();
   const dir = getDirection(locale);
   const contentWrapperCSS = dir === "ltr" ? { left: 0 } : { right: 0 };
@@ -50,7 +52,7 @@ const BottomNavigation: React.FC = () => {
     <>
       <div className="lg:hidden fixed z-10 bottom-0 flex items-center justify-between shadow-bottomNavigation text-gray-700 body-font bg-white w-full h-14 sm:h-16 px-4 md:px-8">
         <button
-          aria-label="Menu"
+          aria-label={t("text-menu")}
           className="menuBtn flex flex-col items-center justify-center flex-shrink-0 outline-none focus:outline-none"
           onClick={handleMobileMenu}
         >
@@ -59,7 +61,7 @@ const BottomNavigation: React.FC = () => {
         <button
           className="flex items-center justify-center flex-shrink-0 h-auto relative focus:outline-none"
           onClick={openSearch}
-          aria-label="search-button"
+          aria-label={t("text-search-button")}
         >
           <SearchIcon />
         </button>
