@@ -6,9 +6,11 @@ import { useRouter } from "next/router";
 import { useEffect } from "react";
 import { useAuth } from "@contexts/auth/auth-context";
 import { GetStaticProps } from "next";
+import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 export default function SignInPage() {
+  const { t } = useTranslation("common");
   const router = useRouter();
   const { user, loading } = useAuth();
 
@@ -25,7 +27,7 @@ export default function SignInPage() {
 
   return (
     <>
-      <PageHeader pageHeader="Sign In" />
+      <PageHeader pageHeader={t("text-sign-in")} pageSubHeader={t("text-page-explore")} />
       <Container>
         <div className="py-16 lg:py-20">
           <LoginForm />

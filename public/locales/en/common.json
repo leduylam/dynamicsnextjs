@@ -2,6 +2,8 @@
   "error-heading": "Looks like you are lost",
   "error-sub-heading": "We can't find the page you're looking for",
   "error-500-heading": "Something went wrong on our side",
+  "maintenance-heading": "We are currently under maintenance",
+  "maintenance-sub-heading": "Sorry for the inconvenience. We are performing some updates. Please check back later.",
   "error-500-sub-heading": "Please try again in a moment. If the problem continues, contact us.",
   "support-heading": "Talk To A Real Person",
   "support-sub-heading": "Are you on the fence? Have a question? Need a recommendation? Member Services is always here to help. Send us a message.",
