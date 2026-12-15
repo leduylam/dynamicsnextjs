@@ -3,6 +3,7 @@ import { useUI } from '@contexts/ui.context';
 import { IoArrowBack, IoArrowForward } from 'react-icons/io5';
 import { getDirection } from '@utils/get-direction';
 import { useRouter } from 'next/router';
+import { useTranslation } from 'next-i18next';
 import ShopSidebar from './shop-sidebar';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 
 const ShopSidebarDrawer: React.FC<Props> = ({ data }) => {
   const { closeShop } = useUI();
+  const { t } = useTranslation('common');
   const router = useRouter();
   const dir = getDirection(router.locale);
   return (
@@ -19,7 +21,7 @@ const ShopSidebarDrawer: React.FC<Props> = ({ data }) => {
         <button
           className="flex text-2xl items-center justify-center text-gray-500 px-4 md:px-5 py-6 lg:py-8 focus:outline-none transition-opacity hover:opacity-60"
           onClick={closeShop}
-          aria-label="close"
+          aria-label={t("text-close")}
         >
           {dir === 'rtl' ? (
             <IoArrowForward className="text-black" />

@@ -8,6 +8,7 @@ import {
 } from "body-scroll-lock";
 import cn from "classnames";
 import { IoClose } from "react-icons/io5";
+import { useTranslation } from "next-i18next";
 import { fadeInOut } from "@utils/motion/fade-in-out";
 import { zoomOutIn } from "@utils/motion/zoom-out-in";
 import { useUI } from "@contexts/ui.context";
@@ -50,6 +51,7 @@ export default function Modal({
   variant = "center",
 }: React.PropsWithChildren<ModalProps>) {
   const { closeModal } = useUI();
+  const { t } = useTranslation("common");
   const modalRootRef = useRef<HTMLDivElement>(null) as DivElementRef;
   const modalInnerRef = useRef<HTMLDivElement>(null) as DivElementRef;
   useOnClickOutside(modalInnerRef, () => closeModal());
@@ -99,7 +101,7 @@ export default function Modal({
               >
                 <button
                   onClick={onClose}
-                  aria-label="Close panel"
+                  aria-label={t("text-close")}
                   className={cn(
                     "fixed z-10 inline-flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full bg-white shadow text-gray-600 transition duration-200 focus:outline-none focus:text-gray-800 focus:shadow-md hover:text-gray-800 hover:shadow-md",
                     closeBtnClasses[variant],

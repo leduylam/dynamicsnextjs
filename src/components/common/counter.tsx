@@ -1,6 +1,7 @@
 import MinusIcon from "@components/icons/minus-icon";
 import PlusIcon from "@components/icons/plus-icon";
 import cn from "classnames";
+import { useTranslation } from "next-i18next";
 type CounterProps = {
 	quantity: number;
 	onDecrement: (e: any) => void;
@@ -26,6 +27,7 @@ const Counter: React.FC<CounterProps> = ({
 	onInputBlur,
 	inputAriaLabel,
 }) => {
+	const { t } = useTranslation("common");
 	const size = variant !== "dark" ? "12px" : "10px";
 	const displayValue =
 		quantityInput !== undefined ? quantityInput : String(quantity);
@@ -62,7 +64,7 @@ const Counter: React.FC<CounterProps> = ({
 					value={displayValue}
 					onChange={(e) => onInputChange?.(e.target.value)}
 					onBlur={onInputBlur}
-					aria-label={inputAriaLabel ?? "Quantity"}
+					aria-label={inputAriaLabel ?? t("text-quantity")}
 					className={cn(
 						"font-semibold flex items-center justify-center h-full transition-colors duration-250 ease-in-out flex-shrink-0 text-center outline-none",
 						{

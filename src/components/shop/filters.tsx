@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { BrandFilter } from "./brand-filter";
 import { FilteredItem } from "./filtered-item";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import isEmpty from "lodash/isEmpty";
 import { SizeFilter } from "./size-filter";
 import { useSizeQuery } from "@framework/product/get-all-size";
@@ -9,6 +10,7 @@ import { getVariations } from "@framework/utils/get-variations";
 type Props = { slug?: string };
 export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
   const router = useRouter();
+  const { t } = useTranslation("common");
   const { pathname, query } = router;
   const isCategoryRoute = pathname?.startsWith("/categories");
   const { data } = useSizeQuery({ ...(slug ? { slug } : {}), ...query });
@@ -49,7 +51,7 @@ export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
           </h2>
           <button
             className="flex-shrink text-xs mt-0.5 transition duration-150 ease-in focus:outline-none hover:text-heading"
-            aria-label="Clear All"
+            aria-label={t("text-clear-all")}
             onClick={() => {
               router.push(pathname);
             }}

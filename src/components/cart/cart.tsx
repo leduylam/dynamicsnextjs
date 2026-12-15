@@ -10,9 +10,11 @@ import { ROUTES } from '@utils/routes';
 import cn from 'classnames';
 import { useCartQuery } from '@framework/carts/get-all-cart';
 import { number_format } from 'src/helpers/my-helper';
+import { useTranslation } from 'next-i18next';
 export default function Cart() {
 
   const { closeCart } = useUI();
+  const { t } = useTranslation('common');
   const { data } = useCartQuery()
   return (
     <div className="flex flex-col justify-between w-full h-full">
@@ -24,7 +26,7 @@ export default function Cart() {
         <button
           className="flex items-center justify-center px-4 py-6 text-2xl text-gray-500 transition-opacity md:px-6 lg:py-8 focus:outline-none hover:opacity-60"
           onClick={closeCart}
-          aria-label="close"
+          aria-label={t("text-close")}
         >
           <IoClose className="text-black mt-1 md:mt-0.5" />
         </button>

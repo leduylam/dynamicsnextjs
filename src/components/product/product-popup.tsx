@@ -12,6 +12,7 @@ import usePrice from "@framework/product/use-price";
 import { useAuth } from "@contexts/auth/auth-context";
 import Image from "next/image";
 import { FaShare } from "react-icons/fa";
+import { useTranslation } from "next-i18next";
 import { MdContentCopy, MdCheck } from "react-icons/md";
 import { useProductDetail } from "@hooks/products/use-product-detail";
 import { useProductQuery } from "@framework/product/get-product";
@@ -29,6 +30,7 @@ const isColorVariant = (title: string) => {
 };
 
 export default function ProductPopup() {
+  const { t } = useTranslation("common");
   const {
     modalData: { data: cardData },
     closeModal,
@@ -360,7 +362,7 @@ export default function ProductPopup() {
                     }
                     disableDecrement={quantity <= qtyMin}
                     disableIncrement={qtyMax != null && quantity >= qtyMax}
-                    inputAriaLabel="Product quantity"
+                    inputAriaLabel={t("text-quantity")}
                   />
                   <Button
                     onClick={addToCart}
@@ -427,7 +429,7 @@ export default function ProductPopup() {
                         ? "border-green-500 bg-green-100 text-green-600"
                         : "border-gray-300 bg-gray-100 text-heading hover:bg-gray-50"
                     } focus:outline-none`}
-                    aria-label="Copy share link"
+                    aria-label={t("text-copy-share-link")}
                   >
                     {copyStatus === "success" ? (
                       <MdCheck size={18} />

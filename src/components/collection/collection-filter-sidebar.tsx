@@ -3,9 +3,11 @@ import { useUI } from '@contexts/ui.context';
 import { IoArrowBack, IoArrowForward } from 'react-icons/io5';
 import { getDirection } from '@utils/get-direction';
 import { useRouter } from 'next/router';
+import { useTranslation } from 'next-i18next';
 
 const CollectionFilterSidebar = () => {
   const { closeFilter } = useUI();
+  const { t } = useTranslation('common');
   const router = useRouter();
   const dir = getDirection(router.locale);
   return (
@@ -14,7 +16,7 @@ const CollectionFilterSidebar = () => {
         <button
           className="flex items-center justify-center px-4 py-6 text-2xl text-gray-500 transition-opacity md:px-5 lg:py-8 focus:outline-none hover:opacity-60"
           onClick={closeFilter}
-          aria-label="close"
+          aria-label={t("text-close")}
         >
           {dir === 'rtl' ? (
             <IoArrowForward className="text-black" />

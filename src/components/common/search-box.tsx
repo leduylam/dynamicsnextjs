@@ -2,6 +2,7 @@ import SearchIcon from "@components/icons/search-icon";
 import React from "react";
 import cn from "classnames";
 import { IoCloseOutline } from "react-icons/io5";
+import { useTranslation } from "next-i18next";
 
 type SearchProps = {
   className?: string;
@@ -16,6 +17,7 @@ type SearchProps = {
 
 const SearchBox = React.forwardRef<HTMLInputElement, SearchProps>(
   ({ className, onSubmit, onClear, ...rest }, ref) => {
+    const { t } = useTranslation("common");
     return (
       <form
         className={cn(
@@ -34,7 +36,7 @@ const SearchBox = React.forwardRef<HTMLInputElement, SearchProps>(
             id="search"
             className="w-full h-12 text-sm placeholder-gray-400 outline-none text-heading lg:h-14 lg:text-base"
             placeholder='Search "Product Name"'
-            aria-label="Search"
+            aria-label={t("text-search-button")}
             autoComplete="off"
             ref={ref}
             {...rest}

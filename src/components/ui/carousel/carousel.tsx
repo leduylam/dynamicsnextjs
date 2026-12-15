@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Swiper } from 'swiper/react';
 import { useRouter } from 'next/router';
+import { useTranslation } from 'next-i18next';
 import { Navigation, Scrollbar, Pagination, Autoplay } from 'swiper/modules';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import { getDirection } from '@utils/get-direction';
@@ -55,6 +56,7 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
   ...props
 }) => {
   const { locale } = useRouter();
+  const { t } = useTranslation('common');
   const dir = getDirection(locale);
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -113,11 +115,11 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
           })}
         >
           {prevActivateId.length > 0 ? (
-            <button className={prevButtonClassName} id={prevActivateId} aria-label="prev-button">
+            <button className={prevButtonClassName} id={prevActivateId} aria-label={t("text-previous")}>
               {dir === 'rtl' ? <IoIosArrowForward /> : <IoIosArrowBack />}
             </button>
           ) : (
-            <button ref={prevRef} className={prevButtonClassName} aria-label="prev-button">
+            <button ref={prevRef} className={prevButtonClassName} aria-label={t("text-previous")}>
               {dir === 'rtl' ? <IoIosArrowForward /> : <IoIosArrowBack />}
             </button>
           )}
@@ -125,11 +127,11 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
           {Boolean(isFraction) && <div className="text-xs sm:text-base text-center !w-[auto]" id={paginationFractionId} />}
 
           {nextActivateId.length > 0 ? (
-            <button className={nextButtonClassName} id={nextActivateId} aria-label="next-button">
+            <button className={nextButtonClassName} id={nextActivateId} aria-label={t("text-next")}>
               {dir === 'rtl' ? <IoIosArrowBack /> : <IoIosArrowForward />}
             </button>
           ) : (
-            <button ref={nextRef} className={nextButtonClassName} aria-label="next-button">
+            <button ref={nextRef} className={nextButtonClassName} aria-label={t("text-next")}>
               {dir === 'rtl' ? <IoIosArrowBack /> : <IoIosArrowForward />}
             </button>
           )}

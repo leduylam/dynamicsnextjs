@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import Container from '@components/ui/container';
 import { IoClose } from 'react-icons/io5';
+import { useTranslation } from 'next-i18next';
 
 const ShopDiscount: React.FC = () => {
+  const { t } = useTranslation('common');
   const [status, setStatus] = useState(false);
   const hide = () => {
     setStatus(true);
@@ -21,7 +23,7 @@ const ShopDiscount: React.FC = () => {
           <button
             className="absolute h-full ltr:right-0 rtl:left-0 top-0 flex text-lg md:text-2xl items-center justify-center text-gray-500 opacity-50 focus:outline-none transition-opacity hover:opacity-100"
             onClick={hide}
-            aria-label="close"
+            aria-label={t("text-close")}
           >
             <IoClose className="text-black" />
           </button>

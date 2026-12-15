@@ -161,7 +161,7 @@ const MobileMenu = () => {
           <button
             className="flex items-center justify-center px-4 py-6 text-2xl text-gray-500 transition-opacity md:px-6 lg:py-8 focus:outline-none hover:opacity-60"
             onClick={closeSidebar}
-            aria-label="close"
+            aria-label={t("text-close")}
           >
             <IoClose className="text-black mt-1 md:mt-0.5" />
           </button>
