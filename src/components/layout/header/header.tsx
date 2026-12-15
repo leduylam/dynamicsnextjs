@@ -6,6 +6,7 @@ import { useUI } from "@contexts/ui.context";
 import { ROUTES } from "@utils/routes";
 import { useAddActiveScroll } from "@utils/use-add-active-scroll";
 import dynamic from "next/dynamic";
+import { useTranslation } from "next-i18next";
 import { getCategory } from "@framework/category/get-category-server";
 import { useQuery } from "@tanstack/react-query";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
@@ -21,6 +22,7 @@ const Header: React.FC = () => {
     queryFn: getCategory,
     staleTime: 1000 * 60 * 10,
   });
+  const { t } = useTranslation("common");
   const { openSearch, openModal, setModalView, isAuthorized } = useUI();
 
   const siteHeaderRef = useRef<HTMLDivElement>(null) as DivElementRef;
@@ -52,7 +54,7 @@ const Header: React.FC = () => {
             <button
               className="relative flex items-center justify-center flex-shrink-0 h-auto transform focus:outline-none"
               onClick={openSearch}
-              aria-label="search-button"
+              aria-label={t("text-search-button")}
             >
               <SearchIcon />
             </button>
