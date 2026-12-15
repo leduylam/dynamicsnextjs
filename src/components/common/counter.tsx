@@ -53,6 +53,7 @@ const Counter: React.FC<CounterProps> = ({
 					}
 				)}
 				disabled={disableDecrement}
+				aria-label={t("text-decrease-quantity")}
 			>
 				<MinusIcon width={size} />
 			</button>
@@ -101,6 +102,7 @@ const Counter: React.FC<CounterProps> = ({
 					}
 				)}
 				disabled={disableIncrement}
+				aria-label={t("text-increase-quantity")}
 			>
 				<PlusIcon width={size} height={size} />
 			</button>

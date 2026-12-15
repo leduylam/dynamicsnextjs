@@ -158,6 +158,8 @@
   "text-previous": "Previous",
   "text-next": "Next",
   "text-quantity": "Quantity",
+  "text-increase-quantity": "Increase quantity",
+  "text-decrease-quantity": "Decrease quantity",
   "text-copy-share-link": "Copy share link",
   "text-sorting-options": "Sorting Options",
   "text-newest": "Newest",
