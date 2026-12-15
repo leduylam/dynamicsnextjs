@@ -38,3 +38,5 @@ workbox-*.js
 
 tsconfig.tsbuildinfo
 /.vscode
+# Next dev tự sinh lại mỗi lần chạy (generate-agent-files)
+/AGENTS.md

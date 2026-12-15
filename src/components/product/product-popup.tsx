@@ -402,6 +402,8 @@ export default function ProductPopup() {
                   type="button"
                   ref={shareButtonRef}
                   onClick={toggleShare}
+                  aria-label={t("text-share")}
+                  aria-expanded={showShareUrl}
                   className="px-5 md:px-6 lg:px-8 py-4 md:py-3.5 lg:py-4 rounded-md h-11 md:h-12 bg-gray-100 text-heading focus:outline-none border border-gray-300 transition-colors hover:bg-gray-50 focus:bg-gray-50 flex items-center justify-center"
                 >
                   <FaShare />
