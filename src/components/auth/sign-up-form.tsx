@@ -37,15 +37,15 @@ const SignUpForm: React.FC = () => {
                 onError: (error: any) => {
                     const message = error?.response?.data?.message;
                     window.scrollTo({ top: 400, behavior: 'smooth' });
-                    if (message.includes("Email")) {
+                    if (typeof message === "string" && message.includes("Email")) {
                         setError("email", {
                             type: "manual",
-                            message: "Email đã tồn tại, vui lòng ấn 'Quên mật khẩu'",
+                            message: t('forms:email-exists'),
                         });
                     } else {
                         setError("root", {
                             type: "manual",
-                            message: message,
+                            message: message ?? t('forms:register-failed'),
                         });
                     }
                 }
@@ -122,11 +122,11 @@ const SignUpForm: React.FC = () => {
                         })}
                     />
                     <PasswordInput
-                        labelKey="Confirm Password"
+                        labelKey={t('forms:label-confirm-password')}
                         errorKey={errors.confirmPassword?.message}
                         {...register("confirmPassword", {
-                            required: "Confirm Password",
-                            validate: (value) => value === watch('password') || "Passwords do not match",
+                            required: `${t('forms:password-confirm-required')}`,
+                            validate: (value) => value === watch('password') || t('forms:password-mismatch'),
                         })}
                         className="mb-4"
                     />

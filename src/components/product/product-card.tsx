@@ -394,7 +394,7 @@ const ProductCard: FC<ProductProps> = ({
                 demoVariant === "ancient" && "font-bold text-gray-900 text-lg"
               }`}
             >
-              <span>{canWholeSalePrice ? "Retail" : "Price"}: </span>
+              <span>{canWholeSalePrice ? t("text-retail") : t("text-price")}:</span>
               <span className="float-right">
                 {number_format(product.product_retail_price ?? 0)}
               </span>

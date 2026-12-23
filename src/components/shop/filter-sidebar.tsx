@@ -26,7 +26,7 @@ const FilterSidebar = () => {
           )}
         </button>
         <h2 className="font-bold text-xl md:text-2xl m-0 text-heading w-full text-center ltr:pr-6 rtl:pl-6">
-          Filters
+          {t("text-filters")}
         </h2>
       </div>
 

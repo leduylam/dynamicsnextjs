@@ -8,9 +8,11 @@ import { useRouter } from 'next/router';
 import { getDirection } from '@utils/get-direction';
 import motionProps from '@components/common/drawer/motion';
 import { isEmpty } from 'lodash';
+import { useTranslation } from 'next-i18next';
 export default function SearchTopBar() {
   const { openFilter, displayFilter, closeFilter } = useUI();
   const router = useRouter();
+  const { t } = useTranslation('common');
   const { locale, query } = router
   const dir = getDirection(locale);
   return (
@@ -55,7 +57,7 @@ export default function SearchTopBar() {
       >
         <FilterIcon />
         <span className="ltr:pl-2.5 rtl:pr-2.5">
-          Filters
+          {t('text-filters')}
         </span>
       </button>
       <div className="flex items-center justify-end">

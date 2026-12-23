@@ -47,7 +47,7 @@ export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
       <div className="block border-b border-gray-300 pb-7 mb-7">
         <div className="flex items-center justify-between mb-2.5">
           <h2 className="font-semibold text-heading text-xl md:text-2xl">
-            Filters
+            {t("text-filters")}
           </h2>
           <button
             className="flex-shrink text-xs mt-0.5 transition duration-150 ease-in focus:outline-none hover:text-heading"
@@ -56,7 +56,7 @@ export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
               router.push(pathname);
             }}
           >
-            Clear All
+            {t("text-clear-all")}
           </button>
         </div>
         {!isEmpty(activeFilterTags) && (

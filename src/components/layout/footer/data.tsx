@@ -80,7 +80,7 @@ export const footer = {
         {
           id: 7,
           title: 'link-register-retailer',
-          path: '/register-as-a-retailer',
+          path: '/register-dynamics-access',
         },
       ],
     },

@@ -1,9 +1,15 @@
-/** Chèn dấu phân cách hàng nghìn; falsy (0/null/undefined/"") ⇒ "0". */
+import { i18n } from "next-i18next";
+
+/**
+ * Chèn dấu phân cách hàng nghìn theo locale hiện tại (vi ⇒ "1.390.000", còn lại ⇒ "1,390,000");
+ * falsy (0/null/undefined/"") ⇒ "0".
+ */
 export const number_format = (
   value: number | string | null | undefined,
 ): string => {
+  const separator = i18n?.language === "vi" ? "." : ",";
   return value
-    ? value.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1,")
+    ? value.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, `$1${separator}`)
     : "0";
 };
 

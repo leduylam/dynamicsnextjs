@@ -1,4 +1,5 @@
 import Link from "@components/ui/link";
+import { useTranslation } from "next-i18next";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { fadeInOut } from "@utils/motion/fade-in-out";
@@ -16,6 +17,7 @@ type CartItemProps = {
   item: any;
 };
 const CartItem: React.FC<CartItemProps> = ({ item }) => {
+  const { t } = useTranslation("common");
   const { mutate: updateCart } = useCartMutation();
   const { mutate: clearItemFromCart } = useClearItemFromCart();
   const { mutate: removeItemFromCart } = useRemoveItemFromCart();
@@ -60,7 +62,7 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
         </Link>
         <span className="text-sm">{item.sku}</span>
         <span className="text-sm text-gray-400 mb-2.5">
-          Unit Price: {number_format(unitPrice)}
+          {t("text-unit-price")}: {number_format(unitPrice)}
         </span>
 
         <div className="flex items-end justify-between">

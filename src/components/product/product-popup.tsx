@@ -295,7 +295,7 @@ export default function ProductPopup() {
                     </div>
                   )}
                   <div className="text-heading font-semibold text-base md:text-xl lg:text-lg">
-                    {canWholeSalePrice ? "Retail" : "Price"}:
+                    {canWholeSalePrice ? t("text-retail") : t("text-price")}:
                     <span className="mx-2">
                       {number_format(data.product_retail_price)}
                     </span>
@@ -381,7 +381,7 @@ export default function ProductPopup() {
                     }
                     loading={addToCartLoader}
                   >
-                    Add to Cart
+                    {t("text-add-to-cart")}
                   </Button>
                 </div>
               )}
@@ -391,7 +391,7 @@ export default function ProductPopup() {
                   onClick={navigateToCartPage}
                   className="w-full mb-4 h-11 md:h-12 rounded bg-gray-100 text-heading focus:outline-none border border-gray-300 transition-colors hover:bg-gray-50 focus:bg-gray-50"
                 >
-                  View Cart
+                  {t("text-view-cart")}
                 </button>
               )}
               <div className="flex gap-3">
@@ -400,7 +400,7 @@ export default function ProductPopup() {
                   variant="flat"
                   className="w-full h-11 md:h-12"
                 >
-                  View Details
+                  {t("text-view-details")}
                 </Button>
                 <button
                   type="button"
