@@ -82,6 +82,14 @@ export type Brand = {
   background_image?: BrandImage;
   [key: string]: unknown;
 };
+/** Nút menu danh mục (header / mega-menu / menu mobile): cây `buildCategoryTree` — con ở `subCategory`. */
+export type CategoryNode = {
+  id: number | string;
+  slug: string;
+  name: string;
+  subCategory?: CategoryNode[];
+  sub_category?: CategoryNode[];
+};
 /** Banner sau chuẩn hoá (`adaptBanner`): ảnh mobile/desktop tách riêng. */
 export type Banner = {
   id: number | string;

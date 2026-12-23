@@ -17,7 +17,12 @@ interface BrandProps {
   disableBorderRadius?: boolean;
 }
 
-function safeParseImage(image: any): string | null {
+/** Brand đã bóc logo về chuỗi URL cho `Card` (`Brand.image` là object `{ original }`). */
+type BrandCardItem = Pick<Brand, "id" | "name" | "slug"> & {
+  image: string | null;
+};
+
+function safeParseImage(image: unknown): string | null {
   if (!image || image === "undefined") return null;
 
   if (typeof image === "string") {
@@ -31,13 +36,14 @@ function safeParseImage(image: any): string | null {
 
   // adaptBrand trả object { original: url } — Card <Image src> cần STRING, nếu
   // truyền object next/image sẽ vỡ ảnh. Extract .original (hoặc .url) ra string.
-  return image.original ?? image.url ?? null;
+  if (typeof image !== "object") return null;
+  const o = image as { original?: string | null; url?: string | null };
+  return o.original ?? o.url ?? null;
 }
 
-function mapBrandByLocale(brand: any): Brand {
+function mapBrandByLocale(brand: Brand): BrandCardItem {
   const logo = safeParseImage(brand.image);
   return {
-    ...brand,
     id: brand.id,
     name: brand?.name || "",
     slug: brand?.slug || "",
@@ -116,7 +122,7 @@ const BrandBlock: React.FC<BrandProps> = React.memo(
                     <CardRoundedLoader uniqueKey={`category-${idx}`} />
                   </SwiperSlide>
                 ))
-              : brands?.map((brand: Brand) => (
+              : brands?.map((brand) => (
                   <SwiperSlide key={`brand--key${brand.id}`}>
                     <Card
                       showName={showName}

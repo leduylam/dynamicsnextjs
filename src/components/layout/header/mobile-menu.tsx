@@ -12,6 +12,7 @@ import {
 } from "react-icons/io5";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { getCategory } from "@framework/category/get-category-server";
+import type { CategoryNode } from "@framework/types";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "next-i18next";
 const social = [
@@ -39,7 +40,7 @@ const social = [
 ];
 
 const MobileMenu = () => {
-  const [activeMenus, setActiveMenus] = useState<any>([]);
+  const [activeMenus, setActiveMenus] = useState<string[]>([]);
   const { t } = useTranslation("common");
   const { data: category } = useQuery({
     queryKey: [API_ENDPOINTS.CATEGORIES_SERVER],
@@ -65,7 +66,7 @@ const MobileMenu = () => {
     setActiveMenus(newActiveMenus);
   };
 
-  const hasSubMenu = (menu: any): boolean => {
+  const hasSubMenu = (menu: CategoryNode): boolean => {
     const subCategory = menu.subCategory || menu.sub_category;
     return Array.isArray(subCategory) && subCategory.length > 0;
   };
@@ -77,7 +78,14 @@ const MobileMenu = () => {
     menuName,
     menuIndex,
     className = "",
-  }: any) => {
+  }: {
+    dept: number;
+    data: CategoryNode;
+    hasSubMenu?: boolean;
+    menuName: string;
+    menuIndex: number;
+    className?: string;
+  }) => {
     const menuHasSubMenu = hasSubMenuProp ?? hasSubMenu(data);
     
     return data ? (
@@ -126,7 +134,17 @@ const MobileMenu = () => {
     ) : null;
   };
 
-  const SubMenu = ({ dept, data, toggle, menuIndex }: any) => {
+  const SubMenu = ({
+    dept,
+    data,
+    toggle,
+    menuIndex,
+  }: {
+    dept: number;
+    data?: CategoryNode[];
+    toggle: boolean;
+    menuIndex: number;
+  }) => {
     if (!toggle) {
       return null;
     }
@@ -134,7 +152,7 @@ const MobileMenu = () => {
     dept = dept + 1;
     return (
       <ul className="pt-0.5">
-        {data?.map((menu: any, index: number) => {
+        {data?.map((menu, index) => {
           const menuName: string = `sidebar-submenu-${dept}-${menuIndex}-${index}`;
 
           return (
@@ -145,7 +163,7 @@ const MobileMenu = () => {
               menuName={menuName}
               key={menuName}
               menuIndex={index}
-              className={dept > 1 && "ltr:pl-4 rtl:pr-4"}
+              className={dept > 1 ? "ltr:pl-4 rtl:pr-4" : ""}
             />
           );
         })}
@@ -170,7 +188,7 @@ const MobileMenu = () => {
         <Scrollbar className="flex-grow mb-auto menu-scrollbar">
           <div className="flex flex-col px-0 py-7 lg:px-2 text-heading">
             <ul className="mobileMenu">
-              {category?.categories?.map((menu: any, index: number) => {
+              {category?.categories?.map((menu, index) => {
                 const dept: number = 1;
                 const menuName: string = `sidebar-menu-${dept}-${index}`;
                 return (

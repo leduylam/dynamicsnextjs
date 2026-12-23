@@ -1,9 +1,10 @@
 import cn from 'classnames';
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react';
+import type { PartialOptions } from 'overlayscrollbars';
 import 'overlayscrollbars/overlayscrollbars.css';
 
 type ScrollbarProps = {
-  options?: any;
+  options?: PartialOptions;
   children: React.ReactNode;
   style?: React.CSSProperties;
   className?: string;

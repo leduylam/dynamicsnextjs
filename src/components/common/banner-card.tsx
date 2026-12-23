@@ -6,8 +6,18 @@ import { LinkProps } from "next/link";
 import { useSsrCompatible } from "@utils/use-ssr-compatible";
 import { motion } from "framer-motion";
 import { useState } from "react";
+type BannerImageSize = { url: string; width: number; height: number };
+
+/** Banner đã dựng sẵn ảnh mobile/desktop kèm kích thước (hero-block + trang chủ map từ `Banner`). */
+export type BannerCardData = {
+  id: number | string;
+  title?: string | null;
+  slug: string;
+  image: { mobile: BannerImageSize; desktop: BannerImageSize };
+};
+
 interface BannerProps {
-  banner: any;
+  banner: BannerCardData;
   variant?: "rounded" | "default";
   effectActive?: boolean;
   className?: string;
@@ -52,7 +62,7 @@ export default function BannerCard({
             src={width < 768 ? image.mobile.url : image.desktop.url}
             width={width < 768 ? image.mobile.width : image.desktop.width}
             height={width < 768 ? image.mobile.height : image.desktop.height}
-            alt={title}
+            alt={title ?? ""}
             quality={100}
             className="h-auto object-cover"
             onLoad={() => setLoaded(true)}

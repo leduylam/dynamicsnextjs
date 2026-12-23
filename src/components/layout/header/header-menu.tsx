@@ -4,21 +4,14 @@ import { FaChevronDown } from "react-icons/fa";
 import MegaMenu from "@components/ui/mega-menu";
 import classNames from "classnames";
 import ListMenu from "@components/ui/list-menu";
+import type { CategoryNode } from "@framework/types";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface MenuProps {
-  data: any;
+  data?: CategoryNode[];
   className?: string;
   firstMenuRef?: React.MutableRefObject<HTMLDivElement | null>;
 }
-
-type CategoryNode = {
-  id: number | string;
-  slug: string;
-  name: string;
-  subCategory?: CategoryNode[];
-  sub_category?: CategoryNode[];
-};
 
 const isFullLink = (url: string): boolean =>
   url.startsWith("http://") || url.startsWith("https://");

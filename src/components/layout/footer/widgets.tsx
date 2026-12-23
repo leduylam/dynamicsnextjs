@@ -1,15 +1,9 @@
 import Container from '@components/ui/container'
-import WidgetLink from '@components/widgets/widget-link'
+import WidgetLink, { type WidgetData } from '@components/widgets/widget-link'
 import cn from 'classnames'
 
 interface WidgetsProps {
-  widgets: {
-    id: number
-    widgetTitle?: string
-    lists: any
-    isCompanyIntroduction?: boolean
-    logo?: any
-  }[]
+  widgets: WidgetData[]
   variant?: 'contemporary'
 }
 const Widgets: React.FC<WidgetsProps> = ({ widgets }) => {

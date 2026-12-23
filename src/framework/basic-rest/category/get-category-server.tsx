@@ -3,7 +3,7 @@ import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import {
   unwrap,
   buildCategoryTree,
-  type FlatCategory,
+  type RawCategory,
 } from "@framework/utils/adapt";
 
 // Header menu cần cây phân cấp: lấy include_all (kèm node cha) rồi dựng tree.
@@ -13,7 +13,7 @@ export const getCategory = async () => {
     params: { include_all: true },
   });
   return {
-    categories: buildCategoryTree(unwrap<FlatCategory[]>(response.data)),
+    categories: buildCategoryTree(unwrap<RawCategory[]>(response.data)),
   };
 };
 // export const useCategoriesQueryOnServer = () => {

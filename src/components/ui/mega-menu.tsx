@@ -1,14 +1,8 @@
 import React from "react";
 import Link from "@components/ui/link";
 import { motion } from "framer-motion";
+import type { CategoryNode } from "@framework/types";
 
-type CategoryNode = {
-  id: number | string;
-  slug: string;
-  name: string;
-  subCategory?: CategoryNode[];
-  sub_category?: CategoryNode[];
-};
 
 type MegaMenuProps = {
   columns?: CategoryNode[];

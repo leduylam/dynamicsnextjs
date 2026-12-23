@@ -58,11 +58,10 @@ const RelatedProducts: React.FC<ProductsProps> = memo(
     const allProducts: Product[] = useMemo(() => {
       if (!data?.pages) return [];
 
-      const pages: any[] = data.pages;
       // Render y hệt product list (cùng ProductCard). Stock đã lọc ở BE
       // (getRelated in-stock), KHÔNG filter lại client — tránh drop nhầm SP
       // card-mode (colorways không mang `quantity`).
-      return pages.flatMap((p) => p?.products ?? p?.data ?? []) as Product[];
+      return data.pages.flatMap((p) => p?.products ?? p?.data ?? []);
     }, [data]);
 
     // ✅ OPTIMIZE: Memoize showInitialLoader

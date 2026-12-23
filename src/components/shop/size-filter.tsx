@@ -3,6 +3,7 @@ import { buildColorBuckets, buildSizeBuckets } from "@utils/color-bucket";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
 import { useMemo, useState } from "react";
+import type { ParsedUrlQuery } from "querystring";
 import BucketList from "./bucket-list";
 
 interface Item {
@@ -27,7 +28,7 @@ const FILTER_RE = /^filter\[(.+)\]$/i;
 const COLOR_BUCKET_KEY = "color";
 
 function parseFiltersFromQuery(
-  query: Record<string, any>
+  query: ParsedUrlQuery
 ): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const [key, raw] of Object.entries(query)) {
@@ -55,10 +56,10 @@ function parseFiltersFromQuery(
 }
 
 function buildNextQuery(
-  baseQuery: Record<string, any>,
+  baseQuery: ParsedUrlQuery,
   nextFilters: Record<string, string[]>
 ) {
-  const clean: Record<string, any> = {};
+  const clean: ParsedUrlQuery = {};
   for (const [key, val] of Object.entries(baseQuery)) {
     if (!FILTER_RE.test(key)) clean[key] = val;
   }
@@ -116,9 +117,12 @@ export const SizeFilter = ({ code, title, items = [] }: SizeFilterProps) => {
     else current.add(bucket);
 
     const nextValues = [...current];
-    const nextForm = { ...formState, [COLOR_BUCKET_KEY]: nextValues };
+    const nextForm: Record<string, string[]> = {
+      ...formState,
+      [COLOR_BUCKET_KEY]: nextValues,
+    };
     if (nextValues.length === 0) {
-      delete (nextForm as any)[COLOR_BUCKET_KEY];
+      delete nextForm[COLOR_BUCKET_KEY];
     }
     setFormState(nextForm);
 

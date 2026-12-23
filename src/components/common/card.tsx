@@ -4,7 +4,8 @@ import { FaLink } from "react-icons/fa";
 import { LinkProps } from "next/link";
 
 interface Props {
-  item: any;
+  /** Chỉ cần tên + URL ảnh (brand-block đã bóc ảnh về chuỗi). */
+  item: { name?: string; image?: string | null };
   variant?: "rounded" | "circle";
   size?: "small" | "medium";
   imgSize?: "large";

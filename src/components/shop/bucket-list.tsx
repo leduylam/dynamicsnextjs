@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "next-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 type BucketListProps = {
-  data: any;
+  /** Nhóm → danh sách size (vd `{ Tops: ["S","M"] }`). */
+  data: Record<string, string[]>;
   formState: Record<string, string[]>;
   toggleValue: (group: string, value: string) => void;
 };
@@ -26,9 +27,8 @@ export default function BucketList({
   };
   return (
     <>
-      {Object.entries(data).map(([bucket, list]) => {
+      {Object.entries(data).map(([bucket, items]) => {
         const isOpen = openBuckets[bucket] ?? true; // mặc định mở
-        const items = list as string[]; // assert type
         return (
           <div key={bucket} className="ml-2 border-b pb-2">
             {/* Tiêu đề bucket */}

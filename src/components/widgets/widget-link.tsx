@@ -1,22 +1,26 @@
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import Link from "next/link";
 import Logo from "@components/ui/logo";
 import { useTranslation } from "next-i18next";
 
+export interface WidgetListItem {
+    id: number | string;
+    path?: string;
+    title: string;
+    icon?: ReactNode;
+}
+
+export interface WidgetData {
+    id?: number | string;
+    widgetTitle?: string;
+    lists: WidgetListItem[];
+    description?: string;
+    isCompanyIntroduction?: boolean;
+}
+
 interface Props {
     className?: string;
-    data: {
-        widgetTitle?: string;
-        lists: {
-            id: string;
-            path?: string;
-            title: string;
-            icon?: any;
-        }[];
-        logo?: any;
-        description?: string;
-        isCompanyIntroduction?: boolean;
-    };
+    data: WidgetData;
     variant?: "contemporary";
 }
 
