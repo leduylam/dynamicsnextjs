@@ -75,6 +75,8 @@ export default function ProductPopup() {
     qtyStep,
     qtyMin,
     qtyMax,
+    inCartQuantity,
+    cartLimitReached,
     addToCart: addItemToCart,
     addToCartLoader,
   } = useProductDetail({ product: data });
@@ -355,6 +357,11 @@ export default function ProductPopup() {
               ) : (
                 <div>{t("text-quantity-available")}: {availableQuantity}</div>
               ))}
+            {isAuthorized && cartLimitReached && (
+              <div role="status" className="text-amber-600">
+                {t("text-cart-limit-reached", { qty: inCartQuantity })}
+              </div>
+            )}
 
             <div className="pt-2 md:pt-4">
               {isAuthorized && (
@@ -382,6 +389,7 @@ export default function ProductPopup() {
                     }`}
                     disabled={
                       !isSelected ||
+                      cartLimitReached ||
                       (availableQuantity !== undefined &&
                         availableQuantity <= 0)
                     }

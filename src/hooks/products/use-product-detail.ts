@@ -1,5 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useCartMutation } from "@framework/carts/use-cart";
+import { useCartQuery } from "@framework/carts/get-all-cart";
+import {
+  availableOf,
+  quantityInCart,
+  remainingAddable,
+  rememberStock,
+} from "@utils/cart-stock";
 import { useAuth } from "@contexts/auth/auth-context";
 import { getImageUrl } from "@utils/get-image-url";
 import { Product } from "@framework/types";
@@ -24,16 +31,6 @@ import {
 /** Mảng rỗng ổn định — `|| []` tạo mảng mới mỗi render làm useMemo tính lại. */
 const NO_VARIANTS: ProductVariant[] = [];
 
-/** Tồn CÓ THỂ ĐẶT của 1 dòng: ưu tiên available_stock, fallback stock. */
-function availableOf(x: Record<string, unknown> | null | undefined): number {
-  const raw =
-    (x?.available_stock as number | undefined) ??
-    (x?.stock as number | undefined) ??
-    (x?.stock_quantity as number | undefined) ??
-    0;
-  const v = Number(raw);
-  return Number.isFinite(v) ? v : 0;
-}
 
 /**
  * Hook xử lý logic product detail: variant/colorway/SKU/gallery (port từ client-vgd)
@@ -48,7 +45,7 @@ export function useProductDetail(
   const { accessRights } = useAuth();
   const canWholeSalePrice = accessRights?.canWholeSalePrice ?? false;
 
-  const [quantity, setQuantity] = useState(1);
+  const [rawQuantity, setQuantity] = useState(1);
   const [addToCartLoader, setAddToCartLoader] = useState<boolean>(false);
 
   type ProductWithVariants = Product & {
@@ -218,10 +215,33 @@ export function useProductDetail(
     return undefined;
   }, [selectedVariant, variants.length, product]);
 
+  // Ghi tồn từng biến thể để nút tăng ở dòng giỏ biết trần (dòng giỏ BE không trả tồn).
+  useEffect(() => {
+    if (!productId) return;
+    rememberStock(
+      variants.length > 0
+        ? variants.map((v) => ({
+            productId,
+            variantId: v.id ?? v.uuid,
+            stock: availableOf(v as Record<string, unknown>),
+          }))
+        : [{ productId, stock: availableOf(product as Record<string, unknown>) }],
+    );
+  }, [productId, variants, product]);
+
+  // Phần ĐÃ nằm trong giỏ của cùng biến thể phải trừ khỏi tồn mới thêm được.
+  const { data: cartData } = useCartQuery();
+  const selectedVariantId = selectedVariant?.id ?? selectedVariant?.uuid ?? null;
+  const inCartQuantity = quantityInCart(cartData?.items, productId, selectedVariantId);
+  const addable = remainingAddable(selectedStock, inCartQuantity);
+  const cartLimitReached =
+    selectedStock != null && selectedStock > 0 && inCartQuantity > 0 && addable === 0;
+
   const qtyStep = 1;
   const qtyMin = 1;
-  const qtyMax =
-    selectedStock != null && selectedStock > 0 ? selectedStock : undefined;
+  // addable = 0 (đã đủ tồn trong giỏ) ⇒ qtyMax = 0: nút tăng + Thêm giỏ khoá, số hiện qtyMin.
+  const qtyMax = selectedStock != null && selectedStock > 0 ? addable : undefined;
+  const quantity = qtyMax != null ? Math.max(qtyMin, Math.min(rawQuantity, qtyMax)) : rawQuantity;
 
   // Reset quantity về min khi đổi lựa chọn
   const [quantityFor, setQuantityFor] = useState(selectedVariant);
@@ -277,7 +297,7 @@ export function useProductDetail(
 
   // Add to cart — dùng useCartMutation của DSC (payload product_id/variant_id).
   function addToCart() {
-    if (!isSelected || !product) return;
+    if (!isSelected || !product || cartLimitReached) return;
 
     setAddToCartLoader(true);
     setTimeout(() => setAddToCartLoader(false), 600);
@@ -327,6 +347,8 @@ export function useProductDetail(
     qtyStep,
     qtyMin,
     qtyMax,
+    inCartQuantity,
+    cartLimitReached,
 
     addToCart,
     addToCartLoader,

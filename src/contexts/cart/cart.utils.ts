@@ -35,8 +35,6 @@ export function addItemWithQuantity(
 
   if (existingItemIndex > -1) {
     const newItems = [...items];
-    console.log(newItems);
-
     newItems[existingItemIndex].quantity! += quantity;
     return newItems;
   }

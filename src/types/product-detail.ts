@@ -66,7 +66,12 @@ export interface UseProductDetailReturn {
   setQuantity: (quantity: number | ((prev: number) => number)) => void;
   qtyStep: number;
   qtyMin: number;
+  /** Còn thêm được bao nhiêu (tồn − đã có trong giỏ); 0 = chạm trần. */
   qtyMax: number | undefined;
+  /** Số lượng cùng biến thể đã nằm trong giỏ. */
+  inCartQuantity: number;
+  /** Tồn đã nằm hết trong giỏ — khoá Thêm giỏ + hiện câu báo. */
+  cartLimitReached: boolean;
 
   // Cart
   addToCart: () => void;

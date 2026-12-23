@@ -13,6 +13,7 @@ import { number_format } from "src/helpers/my-helper";
 import { useClearItemFromCart } from "@framework/carts/get-delete-cart";
 import { useRemoveItemFromCart } from "@framework/carts/get-remove-cart";
 import { getEffectiveCartPrice } from "@framework/carts/get-all-cart";
+import { knownStockOfLine } from "@utils/cart-stock";
 
 type CartItemProps = {
   item: Item;
@@ -24,6 +25,12 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
   const { mutate: removeItemFromCart } = useRemoveItemFromCart();
   const unitPrice = getEffectiveCartPrice(item);
   const totalPrice = unitPrice * (item.quantity || 0);
+  // Trần = tồn đã biết của biến thể (dòng giỏ BE không trả tồn — xem cart-stock.ts). Dòng đang giữ
+  // số lớn hơn tồn: KHÔNG tự sửa số của khách, chỉ cảnh báo; BE chặn lúc checkout.
+  const knownStock = knownStockOfLine(item);
+  const overStock = knownStock != null && (item.quantity ?? 0) > knownStock;
+  const atLimit = knownStock != null && (item.quantity ?? 0) >= knownStock && !overStock;
+  const incrementBlocked = overStock || atLimit;
   const motionProps = {
     layout: true as const,
     initial: "from" as const,
@@ -69,7 +76,10 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
         <div className="flex items-end justify-between">
           <Counter
             quantity={item.quantity ?? 0}
-            onIncrement={() => updateCart({ item, quantity: 1 })}
+            disableIncrement={incrementBlocked}
+            onIncrement={() => {
+              if (!incrementBlocked) updateCart({ item, quantity: 1 });
+            }}
             onDecrement={() => {
               const current = item.quantity || 0;
               if (current > 1) {
@@ -86,6 +96,15 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
             {number_format(totalPrice || 0)}
           </span>
         </div>
+        {overStock ? (
+          <span role="alert" className="mt-1.5 text-xs text-red-600">
+            {t("text-cart-line-over-stock", { stock: knownStock })}
+          </span>
+        ) : atLimit ? (
+          <span role="status" className="mt-1.5 text-xs text-amber-600">
+            {t("text-cart-line-at-limit", { stock: knownStock })}
+          </span>
+        ) : null}
       </div>
     </motion.div>
   );

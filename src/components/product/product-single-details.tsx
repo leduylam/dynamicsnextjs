@@ -94,6 +94,8 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
     qtyStep,
     qtyMin,
     qtyMax,
+    inCartQuantity,
+    cartLimitReached,
     addToCart,
     addToCartLoader,
   } = useProductDetail({
@@ -472,6 +474,11 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
               ) : (
                 <div>{t("text-quantity-available")}: {selectedStock}</div>
               ))}
+            {isAuthorized && cartLimitReached && (
+              <div role="status" className="text-amber-600">
+                {t("text-cart-limit-reached", { qty: inCartQuantity })}
+              </div>
+            )}
           </div>
 
           {isAuthorized && (
@@ -498,6 +505,7 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
                 }`}
                 disabled={
                   !isSelected ||
+                  cartLimitReached ||
                   (selectedStock !== undefined && selectedStock <= 0)
                 }
                 loading={addToCartLoader}
