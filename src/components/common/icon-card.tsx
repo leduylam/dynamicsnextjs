@@ -17,7 +17,7 @@ const IconCard: React.FC<Props> = ({
   variant = "default",
   href,
 }) => {
-  const { name, icon, tags, productCount } = item ?? {};
+  const { name, icon } = item ?? {};
 
   return (
     <Link
@@ -80,16 +80,6 @@ const IconCard: React.FC<Props> = ({
         >
           {name}
         </Text>
-
-        {(variant === "modern" || variant === "list") && (
-          <Text
-            className={cn("pb-0.5 truncate", {
-              "": variant === "list",
-            })}
-          >
-            {`${tags?.length} ${"Brands"}, ${productCount}+ ${"Products"}`}
-          </Text>
-        )}
       </div>
 
       {effectActive === true && variant !== "circle" && (

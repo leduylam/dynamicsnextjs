@@ -2,7 +2,6 @@ import Image from "next/image";
 import { useUI } from "@contexts/ui.context";
 import usePrice from "@framework/product/use-price";
 import { Product } from "@framework/types";
-import Text from "@components/ui/text";
 import cn from "classnames";
 
 interface ProductProps {
@@ -123,12 +122,10 @@ const ProductOverlayCard: React.FC<ProductProps> = ({
             {product?.name}
           </h2>
 
-          {variant !== "modern" ? (
+          {variant !== "modern" && (
             <p className="text-body text-xs xl:text-sm leading-normal xl:leading-relaxed truncate max-w-[250px]">
               {product?.description}
             </p>
-          ) : (
-            <Text className="pb-0.5 truncate">35 Brands, 1000+ Products</Text>
           )}
         </div>
 
