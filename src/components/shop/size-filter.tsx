@@ -1,6 +1,7 @@
 import { CheckBox } from "@components/ui/checkbox";
 import { buildColorBuckets, buildSizeBuckets } from "@utils/color-bucket";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import { useEffect, useMemo, useState } from "react";
 import BucketList from "./bucket-list";
 
@@ -68,6 +69,7 @@ function buildNextQuery(
 /** ========================================================= */
 
 export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
+  const { t } = useTranslation("common");
   const router = useRouter();
   const { query, isReady, asPath } = router;
 
@@ -203,7 +205,7 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
                 className="text-sm mx-5 cursor-pointer italic hover:underline"
                 onClick={showMore}
               >
-                More ...
+                {t("button-load-more")}
               </p>
             )}
           </>

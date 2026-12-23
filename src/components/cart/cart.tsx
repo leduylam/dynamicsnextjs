@@ -20,8 +20,7 @@ export default function Cart() {
     <div className="flex flex-col justify-between w-full h-full">
       <div className="w-full flex justify-between items-center relative ltr:pl-5 ltr:md:pl-7 rtl:pr-5 rtl:md:pr-7 py-0.5 border-b border-gray-100">
         <h2 className="m-0 text-xl font-bold md:text-2xl text-heading">
-          {/* @ts-ignore */}
-          Shopping cart
+          {t("text-shopping-cart")}
         </h2>
         <button
           className="flex items-center justify-center px-4 py-6 text-2xl text-gray-500 transition-opacity md:px-6 lg:py-8 focus:outline-none hover:opacity-60"
@@ -55,8 +54,7 @@ export default function Cart() {
         >
           <EmptyCart />
           <h3 className="pt-8 text-lg font-bold text-heading">
-            {/* @ts-ignore */}
-            Your cart is empty.
+            {t("text-empty-cart")}
           </h3>
         </motion.div>
       )}
@@ -74,8 +72,7 @@ export default function Cart() {
           )}
         >
           <span className="w-full ltr:pr-5 rtl:pl-5 -mt-0.5 py-0.5">
-            {/* @ts-ignore */}
-            Proceed To Checkout
+            {t("text-proceed-to-checkout")}
           </span>
           <span className="rtl:mr-auto ltr:ml-auto flex-shrink-0 -mt-0.5 py-0.5 flex">
             <span className="ltr:border-l rtl:border-r border-white ltr:pr-5 rtl:pl-5 py-0.5" />

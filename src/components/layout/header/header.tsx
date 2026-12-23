@@ -66,12 +66,11 @@ const Header: React.FC = () => {
                 btnProps={{
                   className:
                     "text-sm xl:text-base text-heading font-semibold focus:outline-none",
-                  // @ts-ignore
-                  children: "Account",
+                  children: t("text-account"),
                   onClick: handleLogin,
                 }}
               >
-                Account
+                {t("text-account")}
               </AuthMenu>
             </div>
             {isAuthorized && <CartButton />}

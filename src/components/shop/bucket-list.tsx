@@ -1,5 +1,6 @@
 import { CheckBox } from "@components/ui/checkbox";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 type BucketListProps = {
   data: any;
@@ -14,6 +15,7 @@ export default function BucketList({
   formState,
   toggleValue,
 }: BucketListProps) {
+  const { t } = useTranslation("common");
   const [openBuckets, setOpenBuckets] = useState<OpenBuckets>({});
 
   const toggleBucket = (bucket: string) => {
@@ -34,7 +36,7 @@ export default function BucketList({
               className="text-sm font-semibold mb-2 opacity-70 flex items-center justify-between cursor-pointer"
               onClick={() => toggleBucket(bucket)}
             >
-              <span>{bucket}</span>
+              <span>{t("text-size-bucket-" + bucket.toLowerCase())}</span>
               <span className="text-xs">{isOpen ? "▲" : "▼"}</span>
             </div>
 

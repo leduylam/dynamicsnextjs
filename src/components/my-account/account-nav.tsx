@@ -1,6 +1,7 @@
 import { useCallback, useMemo, memo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import {
   IoHomeOutline,
   IoCartOutline,
@@ -18,28 +19,29 @@ import { ROUTES } from "@utils/routes";
 const accountMenu = [
   {
     slug: ROUTES.ACCOUNT,
-    name: "Dashboard",
+    name: "text-dashboard",
     icon: <IoHomeOutline className="w-5 h-5" />,
   },
   {
     slug: ROUTES.ORDERS,
-    name: "Orders",
+    name: "text-orders",
     icon: <IoCartOutline className="w-5 h-5" />,
   },
   {
     slug: ROUTES.ACCOUNT_DETAILS,
-    name: "My Account",
+    name: "text-page-my-account",
     icon: <IoPersonOutline className="w-5 h-5" />,
   },
   {
     slug: ROUTES.CHANGE_PASSWORD,
-    name: "Change Password",
+    name: "text-change-password",
     icon: <IoSettingsOutline className="w-5 h-5" />,
   },
 ];
 
 // ✅ OPTIMIZE: Memoize component và tối ưu calculations
 const AccountNav = memo(function AccountNav() {
+  const { t } = useTranslation("common");
   const { mutate: logout } = useLogoutMutation();
   const { pathname } = useRouter();
   const queryClient = useQueryClient();
@@ -91,7 +93,7 @@ const AccountNav = memo(function AccountNav() {
           onFocus={item.isOrdersLink ? handlePrefetchOrders : undefined}
         >
           {item.icon}
-          <span className="ltr:pl-2 rtl:pr-2">{item.name}</span>
+          <span className="ltr:pl-2 rtl:pr-2">{t(item.name)}</span>
         </Link>
       ))}
       <button
@@ -99,7 +101,7 @@ const AccountNav = memo(function AccountNav() {
         onClick={() => logout()}
       >
         <IoLogOutOutline className="w-5 h-5" />
-        <span className="ltr:pl-2 rtl:pr-2">Logout</span>
+        <span className="ltr:pl-2 rtl:pr-2">{t("text-logout")}</span>
       </button>
     </nav>
   );

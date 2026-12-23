@@ -2,8 +2,10 @@ import { CheckBox } from "@components/ui/checkbox";
 import { useBrandsQuery } from "@framework/brand/get-all-brands";
 import { useRouter } from "next/router";
 import React from "react";
+import { useTranslation } from "next-i18next";
 
 export const BrandFilter = ({ slug }: { slug?: string }) => {
+  const { t } = useTranslation("common");
   const router = useRouter();
   const { pathname, query } = router;
   // Truyền search text (search page) để BE scope brand theo cùng tập product
@@ -50,7 +52,7 @@ export const BrandFilter = ({ slug }: { slug?: string }) => {
   return (
     <div className="block border-b border-gray-300 pb-7 mb-7">
       <h3 className="text-heading text-sm md:text-base font-semibold mb-7">
-        Brands
+        {t("text-brands")}
       </h3>
       <div className="mt-2 flex flex-col space-y-4">
         {items?.map((item: any) => (

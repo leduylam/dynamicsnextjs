@@ -1,6 +1,7 @@
 import React from "react";
 import ActiveLink from "@components/ui/active-link";
 import useBreadcrumb from "@utils/use-breadcrumb";
+import { useTranslation } from "next-i18next";
 
 interface Props {
   children: any;
@@ -55,6 +56,13 @@ export const BreadcrumbItems = (props: any) => {
   );
 };
 
+// Đoạn URL cố định → khoá i18n; đoạn khác (slug/tên danh mục) giữ nguyên
+const BREADCRUMB_KEYS: Record<string, string> = {
+  products: "breadcrumb-products",
+  search: "breadcrumb-search",
+  collections: "breadcrumb-collection",
+};
+
 type BreadcrumbProps = {
   separator?: string;
   currentCategoryName?: string;
@@ -64,6 +72,7 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({
   separator = "/",
   currentCategoryName,
 }) => {
+  const { t } = useTranslation("common");
   const breadcrumbs = useBreadcrumb(
     currentCategoryName ? { name: currentCategoryName } : undefined
   );
@@ -74,7 +83,7 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({
   return (
     <BreadcrumbItems separator={separator}>
       <ActiveLink href={"/"} activeClassName="font-semibold text-heading">
-        Home
+        {t("breadcrumb-home")}
       </ActiveLink>
 
       {/* ✅ FIX: Render breadcrumbs một cách an toàn */}
@@ -85,7 +94,9 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({
           className="capitalize"
           key={breadcrumb.href}
         >
-          {breadcrumb.breadcrumb}
+          {BREADCRUMB_KEYS[breadcrumb.breadcrumb]
+            ? t(BREADCRUMB_KEYS[breadcrumb.breadcrumb])
+            : breadcrumb.breadcrumb}
         </ActiveLink>
       ))}
     </BreadcrumbItems>
