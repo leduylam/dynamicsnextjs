@@ -418,9 +418,20 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
           <div className="pb-3 border-b border-gray-300">
             {Object.keys(allVariations).map((variation) => {
               const filtered = variations[variation] ?? [];
+              // Thuộc tính cha (màu): "còn hàng" = còn ở BẤT KỲ size nào. `filtered` tính
+              // tồn theo size đang chọn nên ?size=M hết hàng mọi màu sẽ làm cả nhóm Màu biến mất.
               const variationOptions =
                 filtered.length > 0
-                  ? filtered
+                  ? variation === parentAttributeName
+                    ? filtered.map((opt) => {
+                        const whole = allVariations[variation]?.find(
+                          (o) => o.value === opt.value,
+                        );
+                        return whole
+                          ? { ...opt, stock: whole.stock, isAvailable: whole.isAvailable }
+                          : opt;
+                      })
+                    : filtered
                   : (allVariations[variation] ?? []);
               if (variationOptions.length === 0) return null;
 

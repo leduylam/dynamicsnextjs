@@ -124,8 +124,24 @@ export function useProductDetail(
       ? { [parentAttributeName]: firstAvailableOption.value }
       : {};
   })();
-  const attributes =
-    Object.keys(selection.picked).length > 0 ? selection.picked : defaultAttributes;
+  const attributes = (() => {
+    const picked = selection.picked;
+    if (Object.keys(picked).length === 0) return defaultAttributes;
+    if (!parentAttributeName || picked[parentAttributeName]) return picked;
+    // Chỉ có thuộc tính con (vd ?size=M, không ?color): nhóm cha vẫn phải hiện —
+    // lấy option cha đầu tiên (còn hàng trước) có biến thể khớp lựa chọn con,
+    // không có thì mặc định của sản phẩm.
+    const parentOptions = allVariations[parentAttributeName] || [];
+    const inStock = parentOptions.filter((o: VariationOption) => (o.stock ?? 0) > 0);
+    const match = [...inStock, ...parentOptions].find((o: VariationOption) =>
+      findVariantByAttributes(variants, {
+        ...picked,
+        [parentAttributeName]: o.value,
+      }),
+    );
+    const parentValue = match?.value ?? defaultAttributes[parentAttributeName];
+    return parentValue ? { [parentAttributeName]: parentValue, ...picked } : picked;
+  })();
 
   // Filter child variants theo parent đã chọn
   const variations = useMemo(

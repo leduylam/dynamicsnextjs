@@ -5,6 +5,7 @@ import Breadcrumb from "@components/common/breadcrumb";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { GetServerSideProps } from "next";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/router";
 import { dehydrate, QueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
@@ -18,7 +19,12 @@ const BrandBlock = dynamic(() => import("@containers/brand-block"), {
   loading: () => <div className="h-32 animate-pulse bg-gray-200 rounded" />,
 });
 
-export default function ProductPage({ slug }: { slug: string }) {
+export default function ProductPage({ slug: slugProp }: { slug: string }) {
+  // Slug theo URL hiện tại, không theo prop: ghi ?color/size dùng router.replace
+  // shallow nên entry lịch sử mang cờ shallow ⇒ Back về nó KHÔNG chạy lại
+  // getServerSideProps, prop `slug` vẫn là sản phẩm trước. router.query luôn đúng URL.
+  const { query } = useRouter();
+  const slug = typeof query.slug === "string" ? query.slug : slugProp;
   return (
     <>
       <Divider className="mb-0" />
