@@ -18,7 +18,8 @@ const defaultValues = {
 
 const ForgetPasswordForm = () => {
 	const { setModalView, openModal, closeModal } = useUI();
-	const { t } = useTranslation("common");
+	const { t } = useTranslation();
+	const { t: tc } = useTranslation("common");
 	const { mutate: forgetPassword, isPending } = useForgetPasswordMutation();
 	const [error, setError] = useState<string | null>(null);
 	const {
@@ -39,7 +40,7 @@ const ForgetPasswordForm = () => {
 		forgetPassword(values, {
 			// Thành công: hook đóng modal + toast câu BE (giữ nguyên câu chống dò email).
 			onError: (err: unknown) =>
-				setError(getValidationMessage(err) ?? getAuthErrorMessage(err, t)),
+				setError(getValidationMessage(err) ?? getAuthErrorMessage(err, tc)),
 		});
 	};
 	return (
@@ -49,8 +50,7 @@ const ForgetPasswordForm = () => {
 					<Logo />
 				</div>
 				<p className="text-sm md:text-base text-body mt-3 sm:mt-4 mb-8 sm:mb-10">
-					{/* eslint-disable-next-line react/no-unescaped-entities */}
-					We'll send you a link to reset your password
+					{t("common:forgot-password-helper")}
 				</p>
 			</div>
 			<form
@@ -59,15 +59,15 @@ const ForgetPasswordForm = () => {
 				noValidate
 			>
 				<Input
-					labelKey="forms:label-email"
+					labelKey={t("forms:label-email")}
 					type="email"
 					variant="solid"
 					className="mb-4"
 					{...register("email", {
-						required: "Email is required",
+						required: "forms:email-required",
 						pattern: {
 							value: /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
-							message: "Please provide valid email address",
+							message: "forms:email-error",
 						},
 					})}
 					errorKey={errors.email?.message}
@@ -84,23 +84,23 @@ const ForgetPasswordForm = () => {
 					disabled={isPending}
 					className="h-11 md:h-12 w-full mt-2"
 				>
-					Reset Password
+					{t("common:text-reset-password")}
 				</Button>
 			</form>
 			<div className="flex flex-col items-center justify-center relative text-sm text-heading mt-8 sm:mt-10 mb-6 sm:mb-7">
 				<hr className="w-full border-gray-300" />
 				<span className="absolute -top-2.5 px-2 bg-white">
-					Or
+					{t("common:text-or")}
 				</span>
 			</div>
 			<div className="text-sm sm:text-base text-body text-center">
-				Back to{" "}
+				{t("common:text-back-to")}{" "}
 				<button
 					type="button"
 					className="text-sm sm:text-base text-heading underline font-bold hover:no-underline focus:outline-none"
 					onClick={handleSignIn}
 				>
-					Login
+					{t("common:text-login")}
 				</button>
 			</div>
 		</div>
