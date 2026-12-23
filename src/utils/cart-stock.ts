@@ -79,8 +79,13 @@ export function rememberStock(
   }
 }
 
-/** Tồn đã biết của một dòng giỏ: field BE (nếu sau này có) → gợi ý từ trang chi tiết → undefined. */
+/**
+ * Tồn đã biết của một dòng giỏ. `available_stock` BE (kể cả 0) thắng gợi ý; BE nói `null` = không
+ * theo dõi tồn ⇒ không giới hạn (undefined, KHÔNG rơi về gợi ý cũ — gợi ý có thể đã lỗi thời);
+ * field vắng hẳn (BE cũ) ⇒ `stock` → gợi ý trang chi tiết → undefined.
+ */
 export function knownStockOfLine(line: LineLike): number | undefined {
+  if (line.available_stock === null) return undefined;
   const fromLine = line.available_stock ?? line.stock;
   if (fromLine != null && Number.isFinite(Number(fromLine))) return Number(fromLine);
   const hint = readHints()[hintKey(line.product_id, line.variant_id)];

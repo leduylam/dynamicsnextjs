@@ -2,6 +2,7 @@ import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { useQuery } from "@tanstack/react-query";
 import { getToken, hasSessionHint } from "@framework/utils/get-token";
+import { quantityInCart } from "@utils/cart-stock";
 
 /** Ưu tiên promotion_price, không có thì product_price, cuối cùng price */
 export const getEffectiveCartPrice = (
@@ -72,6 +73,8 @@ interface ApiCartItem {
   unit?: string | null;
   product?: { id: number; name: string; slug: string; image?: unknown };
   variant?: { id: number; name?: string; sku?: string; image?: unknown };
+  /** number = tồn đặt được của SKU; null = không theo dõi tồn (không giới hạn); vắng = BE chưa có field. */
+  available_stock?: number | null;
 }
 
 interface ApiCart {
@@ -142,7 +145,19 @@ function adaptApiItem(apiItem: ApiCartItem): AdaptedCartItem {
         ? (apiItem.options as Record<string, unknown>)
         : {},
     unit: apiItem.unit ?? undefined,
+    // Chỉ chép khi BE có trả field (vắng hẳn = BE cũ ⇒ knownStockOfLine rơi về gợi ý); null giữ nguyên = không giới hạn.
+    ...(apiItem.available_stock !== undefined
+      ? { available_stock: apiItem.available_stock }
+      : {}),
   };
+}
+
+/** Gắn `sku_quantity` = tổng quantity các dòng cùng SKU (BE trả cùng một số tồn cho các dòng này). */
+function withSkuQuantity(items: AdaptedCartItem[]): AdaptedCartItem[] {
+  return items.map((it) => ({
+    ...it,
+    sku_quantity: quantityInCart(items, it.product_id, it.variant_id),
+  }));
 }
 
 export const fetchCarts = async (): Promise<ApiCart | null> => {
@@ -158,7 +173,9 @@ export const useCartQuery = (options = {}) => {
     queryKey: [API_ENDPOINTS.CARTS],
     queryFn: async () => {
       const apiCart = await fetchCarts();
-      const items: AdaptedCartItem[] = (apiCart?.items ?? []).map(adaptApiItem);
+      const items: AdaptedCartItem[] = withSkuQuantity(
+        (apiCart?.items ?? []).map(adaptApiItem),
+      );
       const totalItems =
         apiCart?.total_items ??
         items.reduce((sum, it) => sum + (it.quantity || 0), 0);

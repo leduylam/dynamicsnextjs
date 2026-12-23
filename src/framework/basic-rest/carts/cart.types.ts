@@ -17,5 +17,9 @@ export interface Item {
   product_price?: number;
   promotion_price?: number | null;
   itemTotal?: number;
+  /** Tồn đặt được của SKU do BE trả (null = không giới hạn). */
+  available_stock?: number | null;
+  /** Tổng quantity các dòng cùng SKU trong giỏ (adapt gắn) — so với available_stock. */
+  sku_quantity?: number;
   [key: string]: unknown;
 }

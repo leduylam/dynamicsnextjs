@@ -28,8 +28,10 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
   // Trần = tồn đã biết của biến thể (dòng giỏ BE không trả tồn — xem cart-stock.ts). Dòng đang giữ
   // số lớn hơn tồn: KHÔNG tự sửa số của khách, chỉ cảnh báo; BE chặn lúc checkout.
   const knownStock = knownStockOfLine(item);
-  const overStock = knownStock != null && (item.quantity ?? 0) > knownStock;
-  const atLimit = knownStock != null && (item.quantity ?? 0) >= knownStock && !overStock;
+  // Hai dòng cùng SKU chung một số tồn ⇒ so với TỔNG quantity của SKU (sku_quantity do adapt gắn).
+  const skuQty = item.sku_quantity ?? item.quantity ?? 0;
+  const overStock = knownStock != null && skuQty > knownStock;
+  const atLimit = knownStock != null && skuQty >= knownStock && !overStock;
   const incrementBlocked = overStock || atLimit;
   const motionProps = {
     layout: true as const,
