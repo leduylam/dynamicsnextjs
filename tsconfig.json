@@ -66,7 +66,6 @@
   },
   "include": [
     "next-env.d.ts",
-    "additional.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx"
   ],
