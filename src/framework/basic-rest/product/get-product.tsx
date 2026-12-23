@@ -1,7 +1,7 @@
 import { Product } from "@framework/types";
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { unwrap, adaptProductDetail } from "@framework/utils/adapt";
+import { unwrap, adaptProductDetail, type RawProduct } from "@framework/utils/adapt";
 import { QueryFunctionContext, useQuery } from "@tanstack/react-query";
 
 import { usePriceAudienceKey } from "@contexts/auth/auth-context";
@@ -18,7 +18,7 @@ export const fetchProduct = async ({
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     },
   );
-  return adaptProductDetail(unwrap(data)) as Product;
+  return adaptProductDetail(unwrap<RawProduct>(data));
 };
 
 // ✅ OPTIMIZE: Thêm staleTime và gcTime để cache tốt hơn

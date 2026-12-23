@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { adaptMe, adaptRefresh } from "@framework/utils/adapt";
+import type { AuthRole, AuthSession, AuthUser } from "@framework/types";
 import {
   getToken,
   hasSessionHint,
@@ -11,19 +12,9 @@ import {
 } from "@framework/utils/get-token";
 
 // Types
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  pricing_tier?: string | null;
-}
-export interface UserData {
-  user: User;
-  roles: any[];
-  permissions: string[];
-}
+// Hình dạng user/phiên khai ở `@framework/types` (AuthMeResource của admin-vgd) — một kiểu cho một thực thể.
+type User = AuthUser;
+export type UserData = AuthSession;
 interface AuthContextType {
   user: User | null;
   roles: string[] | null;
@@ -49,15 +40,15 @@ interface AuthProviderProps {
   initialData?: UserData;
 }
 
-const toSlug = (v: any): string =>
+const toSlug = (v: unknown): string =>
   String(v ?? "")
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "-");
 
-const normalizeRolesToSlugs = (roles: any[]): string[] => {
+const normalizeRolesToSlugs = (roles: AuthRole[]): string[] => {
   const normalized = (roles ?? [])
-    .map((r: any) => {
+    .map((r) => {
       if (!r) return null;
       if (typeof r === "string") return toSlug(r);
       if (typeof r === "object") {
@@ -206,7 +197,7 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
 
         if (!mounted) return;
 
-        const data = adaptMe(res.data) as UserData;
+        const data = adaptMe(res.data);
         const roleSlugs = normalizeRolesToSlugs(data.roles ?? []);
         setUser(data.user ?? null);
         setRoles(roleSlugs);
@@ -256,7 +247,7 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
 
             if (!mounted) return;
 
-            const data = adaptMe(meRes.data) as UserData;
+            const data = adaptMe(meRes.data);
             const roleSlugs = normalizeRolesToSlugs(data.roles ?? []);
             setUser(data.user ?? null);
             setRoles(roleSlugs);

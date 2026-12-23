@@ -9,7 +9,12 @@ import { PaginatedProduct } from "./get-all-products";
 export const fetchRelatedProducts = async ({
   queryKey,
   token,
-}: any & { token?: string | null }) => {
+}: {
+  pageParam?: unknown;
+  queryKey: readonly unknown[];
+  token?: string | null;
+}): Promise<PaginatedProduct> => {
+  // queryKey luôn dựng là [API_ENDPOINTS.RELATED_PRODUCTS, options] (hook + prefetch SSR ở products/[slug]).
   const [_key, options] = queryKey as [string, QueryOptionsType];
   // options.text = product slug (xem related-products.tsx).
   const slug = options?.text;

@@ -9,7 +9,7 @@ type SearchProductProps = {
     slug?: string;
     image?: string;
     name?: string;
-    sku?: string;
+    sku?: string | null;
   };
 };
 

@@ -5,15 +5,169 @@
  * api-dsc cũ (price vs product_price, colorways vs attributes, image object vs
  * string url...). Lớp này giữ UI/pages DSC nguyên vẹn — chỉ chuẩn hoá data ở
  * ranh giới hook. Mỗi resource có 1 mapper, dùng lại ở mọi hook liên quan.
+ *
+ * Kiểu `Raw*` = phản hồi THÔ của Resource công khai admin-vgd (đo bằng curl API dev
+ * site DSC); kiểu đã chuẩn hoá (`Brand`, `Category`, `Product`, `Banner`, `AuthSession`…)
+ * nằm ở `@framework/types`. `[key: string]: unknown` vì mapper trải `...raw` giữ field lạ.
  */
+import type {
+  AttributeOption,
+  AuthSession,
+  AuthUser,
+  Banner,
+  Brand,
+  Category,
+  LoginResult,
+  Product,
+  ProductColorAttribute,
+  ProductListPage,
+  ProductGalleryImage,
+  Tag,
+} from "@framework/types";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 
+/** admin-vgd image: string url, hoặc object {url,original,thumbnail}, hoặc vắng. */
+export type RawImage =
+  | string
+  | { url?: string | null; original?: string | null; thumbnail?: string | null }
+  | null
+  | undefined;
+
+export type RawBrand = {
+  id: number | string;
+  name: string;
+  slug: string;
+  image?: RawImage;
+  logo?: string | null;
+  cover?: string | null;
+  background_image?: RawImage;
+  [key: string]: unknown;
+};
+
+export type RawBanner = {
+  id: number | string;
+  title?: string | null;
+  slug?: string | null;
+  link?: string | null;
+  image?: RawImage;
+  mobile_image?: RawImage;
+  [key: string]: unknown;
+};
+
+export type RawCategory = {
+  id: number | string;
+  name: string;
+  slug: string;
+  parent_id?: number | string | null;
+  image?: RawImage;
+  icon?: RawImage;
+  products_count?: number | null;
+  productCount?: number | null;
+  tags?: Tag[];
+  [key: string]: unknown;
+};
+
+type RawColorway = {
+  value?: string;
+  main_image?: string | null;
+  image?: RawImage;
+  images?: RawImage[];
+};
+
+export type RawProduct = {
+  id: number | string;
+  name: string;
+  slug: string;
+  sku?: string | null;
+  image?: RawImage;
+  images?: RawImage[];
+  colorways?: RawColorway[];
+  /** Dạng đã chuẩn hoá (cache cũ / payload đi qua adapter hai lần). */
+  attributes?: ProductColorAttribute[];
+  retail_price?: number | string | null;
+  price?: number | string | null;
+  sale_price?: number | string | null;
+  quantity?: number | null;
+  stock?: number | null;
+  available_stock?: number | null;
+  in_stock?: boolean;
+  isNewArrival?: boolean;
+  description?: string | null;
+  variations?: object | null;
+  variants?: unknown;
+  brand?: unknown;
+  [key: string]: unknown;
+};
+
+type RawPaginatorInfo = {
+  current_page?: number;
+  last_page?: number;
+  per_page?: number;
+  total?: number;
+};
+
+type RawProductList = {
+  data?: RawProduct[];
+  paginatorInfo?: RawPaginatorInfo;
+};
+
+type RawAttribute = {
+  name: string;
+  code?: string;
+  display_name?: string;
+  values?: {
+    value: string;
+    label?: string;
+    display_value?: string;
+    display_label?: string;
+  }[];
+};
+
+type RawLogin = {
+  access_token?: string;
+  remember_me?: boolean;
+  remember?: boolean;
+  user?: AuthUser | null;
+};
+
+/** `/auth/jwt/refresh` luôn trả access_token (thiếu thì BE đã 401). */
+type RawRefresh = {
+  access_token: string;
+  remember_me?: boolean;
+  remember?: boolean;
+};
+
+type RawOrderItem = {
+  id: number | string;
+  product_name: string;
+  quantity?: number | string | null;
+  total?: number | string | null;
+};
+
+export type RawOrder = {
+  id: number | string;
+  order_number?: string | null;
+  status?: number | string | null;
+  status_label?: string | null;
+  created_at?: string | null;
+  customer_note?: string | null;
+  total?: number | string | null;
+  tracking_number?: string | null;
+  subtotal?: number | string | null;
+  discount_amount?: number | string | null;
+  tax_amount?: number | string | null;
+  shipping_amount?: number | string | null;
+  order_items?: RawOrderItem[] | null;
+};
+
 /** Bóc envelope `{ success, data }` của admin-vgd → trả phần `data`. */
-export function unwrap<T = any>(body: any): T {
+export function unwrap<T = unknown>(body: unknown): T {
   if (body && typeof body === "object" && "success" in body && "data" in body) {
-    return body.data as T;
+    // Envelope admin-vgd: `data` là payload của Resource; T do caller khai theo endpoint.
+    return (body as { data: T }).data;
   }
+  // Không có envelope (body đã là payload) — T do caller khai theo endpoint.
   return body as T;
 }
 
@@ -25,7 +179,7 @@ export function joinMedia(path?: string | null): string {
 }
 
 /** admin-vgd image có thể là string url hoặc object {url,original,thumbnail}. */
-export function imageUrl(img: any): string {
+export function imageUrl(img: RawImage): string {
   if (!img) return "";
   if (typeof img === "string") return img;
   return img.url || img.original || img.thumbnail || "";
@@ -33,7 +187,7 @@ export function imageUrl(img: any): string {
 
 // ── HOME ────────────────────────────────────────────────────────────────────
 
-export function adaptBrand(b: any) {
+export function adaptBrand(b: RawBrand): Brand {
   // null (không "") khi thiếu ảnh → để `?? placeholder` ở BrandCard kích hoạt,
   // tránh empty-src warning. admin-vgd dsc brands hiện chưa có logo.
   const logo = imageUrl(b?.image) || b?.logo || null;
@@ -47,7 +201,7 @@ export function adaptBrand(b: any) {
   };
 }
 
-export function adaptBanner(b: any) {
+export function adaptBanner(b: RawBanner): Banner {
   const img = imageUrl(b?.image);
   // `mobile_image` = ảnh riêng cho màn hình hẹp, admin-vgd phơi ra từ
   // 2026-08-07. Trước đó cột này có dữ liệu thật (7/14 row — TOÀN banner site
@@ -65,7 +219,7 @@ export function adaptBanner(b: any) {
   };
 }
 
-export function adaptCategory(c: any) {
+export function adaptCategory(c: RawCategory): Category {
   return {
     ...c,
     name: c?.name,
@@ -122,10 +276,10 @@ export function buildCategoryTree<T extends FlatCategory>(
 
 // ── PRODUCT ───────────────────────────────────────────────────────────────────
 
-export function adaptProductCard(p: any) {
+export function adaptProductCard(p: RawProduct): Product {
   const mainImg = imageUrl(p?.image);
-  const attributes = Array.isArray(p?.colorways)
-    ? p.colorways.map((c: any) => ({
+  const attributes: ProductColorAttribute[] = Array.isArray(p?.colorways)
+    ? p.colorways.map((c) => ({
         value: c?.value,
         image: c?.main_image || imageUrl(c?.image) || imageUrl(c?.images?.[0]),
       }))
@@ -164,15 +318,12 @@ export function adaptProductCard(p: any) {
   };
 }
 
-export function adaptProductDetail(p: any) {
+export function adaptProductDetail(p: RawProduct): Product {
   const base = adaptProductCard(p);
-  const rawGallery = Array.isArray(p?.gallery)
-    ? p.gallery
-    : Array.isArray(p?.images)
-      ? p.images
-      : [];
-  const gallery = rawGallery.length
-    ? rawGallery.map((g: any) => ({
+  // ProductResource không trả `gallery` (chỉ `images`) — nhánh `p.gallery` cũ là nhánh chết, đã bỏ.
+  const rawGallery: RawImage[] = Array.isArray(p?.images) ? p.images : [];
+  const gallery: ProductGalleryImage[] | undefined = rawGallery.length
+    ? rawGallery.map((g) => ({
         original: imageUrl(g),
         thumbnail:
           typeof g === "object" ? g?.thumbnail || imageUrl(g) : imageUrl(g),
@@ -190,8 +341,8 @@ export function adaptProductDetail(p: any) {
   };
 }
 
-export function adaptProductList(body: any) {
-  const payload = unwrap<any>(body); // { data, paginatorInfo }
+export function adaptProductList(body: unknown): ProductListPage {
+  const payload = unwrap<RawProductList | null | undefined>(body); // { data, paginatorInfo }
   const items = (payload?.data ?? []).map(adaptProductCard);
   const pg = payload?.paginatorInfo ?? {};
   return {
@@ -205,8 +356,8 @@ export function adaptProductList(body: any) {
 }
 
 /** admin-vgd trả mảng phẳng (new-arrival/featured/related). */
-export function adaptProductArray(body: any) {
-  return unwrap<any[]>(body).map(adaptProductCard);
+export function adaptProductArray(body: unknown): Product[] {
+  return unwrap<RawProduct[]>(body).map(adaptProductCard);
 }
 
 /**
@@ -214,10 +365,10 @@ export function adaptProductArray(body: any) {
  * → mảng phẳng [{ id, name, code, display_name, value, label, display_label }].
  * `name`/`value` canonical (key lọc gửi BE); `display_*` theo locale, thiếu dịch = canonical.
  */
-export function adaptAttributes(body: any) {
-  const attrs = unwrap<any[]>(body) ?? [];
-  return attrs.flatMap((attr: any) =>
-    (attr?.values ?? []).map((v: any, i: number) => ({
+export function adaptAttributes(body: unknown): AttributeOption[] {
+  const attrs = unwrap<RawAttribute[] | null | undefined>(body) ?? [];
+  return attrs.flatMap((attr) =>
+    (attr?.values ?? []).map((v, i) => ({
       id: `${attr?.code ?? attr?.name}-${v?.value ?? i}`,
       name: attr?.name,
       code: attr?.code,
@@ -231,8 +382,8 @@ export function adaptAttributes(body: any) {
 
 // ── AUTH ─────────────────────────────────────────────────────────────────────
 
-export function adaptLogin(body: any) {
-  const d = unwrap<any>(body);
+export function adaptLogin(body: unknown): LoginResult {
+  const d = unwrap<RawLogin | null | undefined>(body);
   return {
     access_token: d?.access_token,
     context: "client",
@@ -244,8 +395,8 @@ export function adaptLogin(body: any) {
   };
 }
 
-export function adaptMe(body: any) {
-  const d = unwrap<any>(body);
+export function adaptMe(body: unknown): AuthSession {
+  const d = unwrap<AuthUser>(body);
   return {
     user: d,
     roles: d?.roles ?? [],
@@ -253,8 +404,8 @@ export function adaptMe(body: any) {
   };
 }
 
-export function adaptRefresh(body: any) {
-  const d = unwrap<any>(body);
+export function adaptRefresh(body: unknown) {
+  const d = unwrap<RawRefresh>(body);
   return {
     access_token: d?.access_token,
     remember: d?.remember_me ?? d?.remember ?? false,
@@ -286,7 +437,7 @@ function formatOrderDate(iso?: string | null): string {
 }
 
 /** OrderResource (list) → OrderSummary mà OrdersTable render (shape api-dsc cũ). */
-export function adaptOrderSummary(o: any) {
+export function adaptOrderSummary(o: RawOrder) {
   return {
     id: o?.id,
     order_code: o?.order_number ?? String(o?.id ?? ""),
@@ -305,7 +456,7 @@ export function adaptOrderSummary(o: any) {
  * Kèm 4 cột tiền của StorefrontOrderResource để màn chi tiết hiện đúng cấu thành
  * (`grand_total` = `total` đã gồm ship, KHÔNG dùng lại làm sub total).
  */
-export function adaptOrderDetail(o: any) {
+export function adaptOrderDetail(o: RawOrder) {
   return {
     ...adaptOrderSummary(o),
     tracking_number: o?.tracking_number ?? "",
@@ -313,7 +464,7 @@ export function adaptOrderDetail(o: any) {
     discount_amount: Number(o?.discount_amount ?? 0),
     tax_amount: Number(o?.tax_amount ?? 0),
     shipping_amount: Number(o?.shipping_amount ?? 0),
-    order_items: (o?.order_items ?? []).map((it: any) => ({
+    order_items: (o?.order_items ?? []).map((it) => ({
       id: it?.id,
       product_name: it?.product_name,
       quantity: Number(it?.quantity ?? 0),

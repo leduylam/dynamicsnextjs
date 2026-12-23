@@ -1,4 +1,4 @@
-import { QueryOptionsType, Product } from "@framework/types";
+import { QueryOptionsType, ProductListPage } from "@framework/types";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import http from "@framework/utils/http";
 import { isPriceSort, toApiSort } from "@framework/utils/product-sort";
@@ -6,16 +6,26 @@ import { useUI } from "@contexts/ui.context";
 import { adaptProductList } from "@framework/utils/adapt";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { usePriceAudienceKey } from "@contexts/auth/auth-context";
-export type PaginatedProduct = {
-  data: Product[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  [key: string]: any;
+export type PaginatedProduct = ProductListPage;
+
+/** Tuỳ chọn danh sách sản phẩm: `text`/`sort_by` có thể là mảng khi lấy thẳng từ `router.query`. */
+type ProductListOptions = Omit<QueryOptionsType, "text"> & {
+  text?: string | string[];
+  sort_by?: string | string[];
+  locale?: string;
 };
-const fetchProducts = async ({ pageParam = 1, queryKey, token }: any) => {
-  const [_url, options] = queryKey;
+
+const fetchProducts = async ({
+  pageParam = 1,
+  queryKey,
+  token,
+}: {
+  pageParam?: unknown;
+  queryKey: readonly unknown[];
+  token?: string | null;
+}) => {
+  // queryKey luôn dựng là [API_ENDPOINTS.PRODUCTS, options, audience] (useProductsQuery + các prefetch SSR).
+  const [_url, options] = queryKey as [string, ProductListOptions];
   const { slug, text, sort_by, ...restOptions } = options;
   const apiSort = toApiSort(sort_by);
   const normalizedSlug = Array.isArray(slug) ? slug.join("/") : slug;

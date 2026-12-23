@@ -1,7 +1,7 @@
 
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { adaptOrderSummary, unwrap } from "@framework/utils/adapt";
+import { adaptOrderSummary, unwrap, type RawOrder } from "@framework/utils/adapt";
 import { useQuery } from "@tanstack/react-query";
 
 const STALE_TIME = 1000 * 60 * 5; // 5 minutes
@@ -30,7 +30,7 @@ export const fetchOrders = async (): Promise<OrdersResponse> => {
   // Trước đây đọc thẳng `data.orders` (không tồn tại) → bảng Orders luôn rỗng
   // dù checkout đã tạo đơn thành công.
   const { data } = await http.get(API_ENDPOINTS.ORDERS);
-  const list = unwrap<unknown[]>(data) ?? [];
+  const list = unwrap<RawOrder[] | null | undefined>(data) ?? [];
   return { orders: (Array.isArray(list) ? list : []).map(adaptOrderSummary) };
 };
 

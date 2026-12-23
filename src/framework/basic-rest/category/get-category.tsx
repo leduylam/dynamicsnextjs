@@ -1,14 +1,14 @@
 import { QueryOptionsType, Category } from "@framework/types";
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { unwrap, adaptCategory } from "@framework/utils/adapt";
+import { unwrap, adaptCategory, type RawCategory } from "@framework/utils/adapt";
 import { useQuery } from "@tanstack/react-query";
 
 export const fetchCategory = async () => {
   const { data } = await http.get(API_ENDPOINTS.CATEGORIES, {
     params: { include_all: true },
   });
-  return { category: { data: unwrap<any[]>(data).map(adaptCategory) } };
+  return { category: { data: unwrap<RawCategory[]>(data).map(adaptCategory) } };
 };
 
 // Category theo slug — dùng lấy thông tin thật (name/parent…) cho page
@@ -23,7 +23,7 @@ export const fetchCategoryBySlug = async (
     const { data } = await http.get(API_ENDPOINTS.CATEGORY_BY_SLUG(slug), {
       params: locale ? { locale } : undefined,
     });
-    const raw = unwrap<any>(data);
+    const raw = unwrap<RawCategory | null>(data);
     return raw ? adaptCategory(raw) : null;
   } catch {
     return null;

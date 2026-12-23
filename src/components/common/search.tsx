@@ -285,7 +285,7 @@ export default function Search() {
                         ))}
                       </div>
                     ) : (
-                      data?.products?.map((item: React.ComponentProps<typeof SearchProduct>["item"], index: number) => (
+                      data?.products?.map((item, index) => (
                         <div
                           key={index}
                               className="p-5 border-t border-gray-150 last:border-b-0"

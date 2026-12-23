@@ -1,12 +1,12 @@
 import { QueryOptionsType, Brand } from "@framework/types";
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { unwrap, adaptBrand } from "@framework/utils/adapt";
+import { unwrap, adaptBrand, type RawBrand } from "@framework/utils/adapt";
 import { useQuery } from "@tanstack/react-query";
 
 export const fetchBrands = async () => {
   const { data } = await http.get(API_ENDPOINTS.BRANDS);
-  const list = unwrap<any[]>(data).map(adaptBrand);
+  const list = unwrap<RawBrand[]>(data).map(adaptBrand);
   // DSC consume 3 nhánh (block/grid/timer) từ cùng 1 list admin-vgd.
   return { brands: list, brandsGrid: list, brandsTimer: list };
 };
@@ -24,7 +24,7 @@ const fetchFilteredBrands = async (options: QueryOptionsType = {}) => {
       ...(normalizedSearch ? { search: normalizedSearch } : {}),
     },
   });
-  const list = unwrap<any[]>(data).map(adaptBrand);
+  const list = unwrap<RawBrand[]>(data).map(adaptBrand);
   return { brands: list, brandsGrid: list, brandsTimer: list };
 };
 export const useBrandsQuery = (

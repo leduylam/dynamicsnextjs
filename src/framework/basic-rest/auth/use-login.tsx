@@ -8,6 +8,7 @@ import { AxiosError } from 'axios';
 import { useAuth } from '@contexts/auth/auth-context';
 import { handleLoginSuccess } from '@utils/auth-helper';
 import { adaptLogin, adaptMe } from "@framework/utils/adapt";
+import type { AuthSession } from "@framework/types";
 export interface LoginInputType {
   email: string;
   password: string;
@@ -18,7 +19,7 @@ async function login(input: LoginInputType) {
   // handleLoginSuccess đọc data.data → trả về shape DSC qua adaptLogin.
   return { data: adaptLogin(res.data) };
 }
-export async function me(): Promise<any> {
+export async function me(): Promise<AuthSession> {
   const response = await http.get(API_ENDPOINTS.ME);
   return adaptMe(response.data);
 }
