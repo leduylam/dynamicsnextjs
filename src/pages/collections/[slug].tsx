@@ -6,6 +6,7 @@ import { findCollecitonBySlug } from "@framework/collecttion/get-all-collection"
 import { useEffect, useState } from "react";
 import { Product } from "@framework/types";
 import ProductCard from "@components/product/product-card";
+import { isAxiosError } from "axios";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 export default function Collections({ collection }: any) {
@@ -44,36 +45,23 @@ export default function Collections({ collection }: any) {
 Collections.Layout = Layout;
 
 export const getServerSideProps: GetServerSideProps = async ({ params, locale }) => {
+  const slug = params?.slug as string | undefined;
+  if (!slug) return { notFound: true };
+
+  let collection;
   try {
-    const slug = params?.slug as string; // Ép kiểu slug thành string
-    if (!slug) {
-      return {
-        notFound: true, // Trả về trang 404 nếu slug không tồn tại
-      };
-    }
-
-    // Gọi API lấy collection theo slug
-    const collection = await findCollecitonBySlug({ slug });
-
-    if (!collection) {
-      return {
-        notFound: true, // Trả về 404 nếu không tìm thấy collection
-      };
-    }
-
-    return {
-      props: {
-        ...(await serverSideTranslations(locale!, ["common", "forms", "footer"])),
-        collection, // Trả dữ liệu nếu tìm thấy
-      },
-    };
-  } catch {
-    return {
-      props: {
-        collection: null, // Tránh crash nếu API lỗi
-        error: "Không thể tải dữ liệu.",
-      },
-    };
+    collection = await findCollecitonBySlug({ slug });
+  } catch (error) {
+    // Slug không tồn tại ⇒ 404 thật; lỗi khác (mạng, 5xx) để Next trả 500, không dựng trang rỗng.
+    if (isAxiosError(error) && error.response?.status === 404) return { notFound: true };
+    throw error;
   }
-};
+  if (!collection) return { notFound: true };
 
+  return {
+    props: {
+      ...(await serverSideTranslations(locale!, ["common", "forms", "footer"])),
+      collection,
+    },
+  };
+};

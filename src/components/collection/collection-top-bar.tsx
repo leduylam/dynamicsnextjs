@@ -21,14 +21,16 @@ const CollectionTopBar = ({ data }: any) => {
   return (
     <div className="min-h-screen text-gray-900">
       {/* Header with Logo */}
-      <header className="py-6 px-10 bg-white shadow-md flex justify-center">
-        <Image
-          src={`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://api.dynamicsportsvn.com"}/${data.image}`}
-          alt="Brand Logo"
-          width={150}
-          height={50}
-        />
-      </header>
+      {data?.image && (
+        <header className="py-6 px-10 bg-white shadow-md flex justify-center">
+          <Image
+            src={`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://api.dynamicsportsvn.com"}/${data.image}`}
+            alt="Brand Logo"
+            width={150}
+            height={50}
+          />
+        </header>
+      )}
 
       {/* Title */}
       <main className="flex flex-col items-center text-center py-10 px-6">
@@ -39,7 +41,7 @@ const CollectionTopBar = ({ data }: any) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            {data.title}
+            {data?.title}
           </motion.h2>
           <motion.p
             className="text-base mb-6"
@@ -47,7 +49,7 @@ const CollectionTopBar = ({ data }: any) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            {data.description}
+            {data?.description}
           </motion.p>
         </div>
 
@@ -116,7 +118,7 @@ const CollectionTopBar = ({ data }: any) => {
           </li>
         </ul>
         {/* Related Products */}
-        <h3 className="text-2xl font-bold mb-4">{data.name} COLLECTION</h3>
+        <h3 className="text-2xl font-bold mb-4">{data?.name} COLLECTION</h3>
       </main>
     </div>
   );
