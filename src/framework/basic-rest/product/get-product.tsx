@@ -10,7 +10,7 @@ export const fetchProduct = async ({
   queryKey,
   token,
 }: QueryFunctionContext & { token?: string | null }): Promise<Product> => {
-  const [_key, { slug }] = queryKey as [string, { slug: string }];
+  const [, { slug }] = queryKey as [string, { slug: string }];
   const { data } = await http.get(
     `${API_ENDPOINTS.PRODUCT}/${encodeURIComponent(slug)}`,
     {

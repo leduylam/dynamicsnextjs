@@ -9,7 +9,6 @@ export interface Props extends InputHTMLAttributes<HTMLInputElement> {
   inputClassName?: string;
   labelKey: string;
   name: string;
-  shadow?: boolean;
   errorKey: string | undefined;
 }
 const classes = {
@@ -23,7 +22,6 @@ const PasswordInput = React.forwardRef<HTMLInputElement, Props>(
       labelKey,
       name,
       errorKey,
-      shadow = false,
       ...rest
     },
     ref

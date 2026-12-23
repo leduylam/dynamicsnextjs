@@ -220,6 +220,8 @@ const ProductCard: FC<ProductProps> = ({
                 )}
               />
             ) : (
+              // Giữ <img>: SVG placeholder tĩnh cục bộ, w-full h-full không có kích thước cố định cho next/image.
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={placeholderImage} alt="" className="w-full h-full" />
             )}
           </AnimatePresence>

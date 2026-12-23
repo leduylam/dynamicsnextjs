@@ -34,7 +34,8 @@ export const BrandFilter = ({ slug }: { slug?: string }) => {
       ? formState.filter((i) => i !== value)
       : [...formState, value];
     setFormState(currentFormState);
-    const { brand, ...restQuery } = query;
+    const restQuery = { ...query };
+    delete restQuery.brand;
     router.push(
       {
         pathname,

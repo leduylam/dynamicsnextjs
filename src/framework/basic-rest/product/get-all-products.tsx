@@ -25,7 +25,7 @@ const fetchProducts = async ({
   token?: string | null;
 }) => {
   // queryKey luôn dựng là [API_ENDPOINTS.PRODUCTS, options, audience] (useProductsQuery + các prefetch SSR).
-  const [_url, options] = queryKey as [string, ProductListOptions];
+  const [, options] = queryKey as [string, ProductListOptions];
   const { slug, text, sort_by, ...restOptions } = options;
   const apiSort = toApiSort(sort_by);
   const normalizedSlug = Array.isArray(slug) ? slug.join("/") : slug;

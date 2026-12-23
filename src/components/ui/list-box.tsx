@@ -18,7 +18,8 @@ export default function ListBox({ options }: { options: Option[] }) {
   }, [query.sort_by, isReady, options]);
 
   function handleItemClick(values: Option) {
-    const { sort_by, ...restQuery } = query;
+    const restQuery = { ...query };
+    delete restQuery.sort_by;
     router.push(
       {
         pathname,

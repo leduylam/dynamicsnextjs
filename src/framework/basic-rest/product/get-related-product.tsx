@@ -15,7 +15,7 @@ export const fetchRelatedProducts = async ({
   token?: string | null;
 }): Promise<PaginatedProduct> => {
   // queryKey luôn dựng là [API_ENDPOINTS.RELATED_PRODUCTS, options] (hook + prefetch SSR ở products/[slug]).
-  const [_key, options] = queryKey as [string, QueryOptionsType];
+  const [, options] = queryKey as [string, QueryOptionsType];
   // options.text = product slug (xem related-products.tsx).
   const slug = options?.text;
   if (!slug) {

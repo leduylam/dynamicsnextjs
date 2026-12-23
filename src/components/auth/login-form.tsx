@@ -5,13 +5,11 @@ import { useForm } from 'react-hook-form';
 import { useLoginMutation, LoginInputType } from '@framework/auth/use-login';
 import { useUI } from '@contexts/ui.context';
 import Logo from '@components/ui/logo';
-import { useState } from 'react';
 import { useTranslation } from 'next-i18next';
 
 const LoginForm: React.FC = () => {
   const { t } = useTranslation('common');
   const { setModalView, openModal, closeModal } = useUI();
-  const [_, setError] = useState<string | null>(null);
   const { mutate: login, isPending } = useLoginMutation();
   const {
     register,
@@ -27,7 +25,7 @@ const LoginForm: React.FC = () => {
         remember_me,
       });
     } catch {
-      setError('Invalid credentials. Please try again.');
+      // login() là mutate không ném lỗi; lỗi hiển thị qua useLoginMutation.
     }
   }
   function handleForgetPassword() {
