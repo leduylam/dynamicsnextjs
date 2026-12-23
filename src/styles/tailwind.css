@@ -305,11 +305,6 @@
   .carouselWrapper.pagination-left .swiper-pagination-bullets {
     @apply ltr:left-6 rtl:right-6 ltr:sm:left-9 rtl:sm:right-9 ltr:md:left-11 rtl:md:right-11 ltr:lg:left-14 rtl:lg:right-14 ltr:xl:left-20 rtl:xl:right-20 ltr:2xl:left-24 rtl:2xl:right-24 ltr:3xl:left-28 rtl:3xl:right-28;
   }
-  .hero-slider-pagination-area
-    .carouselWrapper.pagination-left
-    .swiper-pagination-bullets {
-    @apply ltr:left-6 rtl:right-6 ltr:sm:left-9 rtl:sm:right-9 ltr:md:left-11 rtl:md:right-11 ltr:lg:left-14 rtl:lg:right-14 ltr:xl:left-20 rtl:xl:right-20 ltr:2xl:left-20 rtl:2xl:right-20;
-  }
   .carouselWrapper.carousel-full-width.pagination-left
     .swiper-pagination-bullets {
     @apply ltr:left-5 rtl:right-5 ltr:sm:left-9 rtl:sm:right-9 ltr:md:left-11 rtl:md:right-11 ltr:lg:left-14 rtl:lg:right-14 ltr:xl:left-20 rtl:xl:right-20 ltr:2xl:left-24 rtl:2xl:right-24 ltr:3xl:left-48 rtl:3xl:right-48;
