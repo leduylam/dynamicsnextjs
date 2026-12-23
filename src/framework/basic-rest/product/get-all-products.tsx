@@ -1,6 +1,7 @@
 import { QueryOptionsType, Product } from "@framework/types";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import http from "@framework/utils/http";
+import { toApiSort } from "@framework/utils/product-sort";
 import { adaptProductList } from "@framework/utils/adapt";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { usePriceAudienceKey } from "@contexts/auth/auth-context";
@@ -14,7 +15,8 @@ export type PaginatedProduct = {
 };
 const fetchProducts = async ({ pageParam = 1, queryKey, token }: any) => {
   const [_url, options] = queryKey;
-  const { slug, text, ...restOptions } = options;
+  const { slug, text, sort_by, ...restOptions } = options;
+  const apiSort = toApiSort(sort_by);
   const normalizedSlug = Array.isArray(slug) ? slug.join("/") : slug;
   // BE lọc từ khoá qua `search` (ProductController@list → applySearch trên
   // name/slug/sku), KHÔNG đọc `text`. Search box redirect `/search?text=...`
@@ -31,6 +33,8 @@ const fetchProducts = async ({ pageParam = 1, queryKey, token }: any) => {
     // Trước đây gửi `slug` → BE bỏ qua → category page trả TẤT CẢ product.
     ...(normalizedSlug ? { category_slug: normalizedSlug } : {}),
     ...(normalizedSearch ? { search: normalizedSearch } : {}),
+    // BE đọc `sort` (không phải `sort_by`) — map ở product-sort.ts.
+    ...(apiSort ? { sort: apiSort } : {}),
   };
   const { data } = await http.get(API_ENDPOINTS.PRODUCTS, {
     params,
