@@ -24,6 +24,7 @@ import type {
   ProductGalleryImage,
   Tag,
 } from "@framework/types";
+import { isBackendFallbackImage } from "@utils/get-image-url";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 
@@ -181,8 +182,10 @@ export function joinMedia(path?: string | null): string {
 /** admin-vgd image có thể là string url hoặc object {url,original,thumbnail}. */
 export function imageUrl(img: RawImage): string {
   if (!img) return "";
-  if (typeof img === "string") return img;
-  return img.url || img.original || img.thumbnail || "";
+  const url =
+    typeof img === "string" ? img : img.url || img.original || img.thumbnail || "";
+  // Ảnh thay thế của BE (no-image.png) = "không có ảnh" → "" để UI rơi về placeholder cục bộ.
+  return isBackendFallbackImage(url) ? "" : url;
 }
 
 // ── HOME ────────────────────────────────────────────────────────────────────
@@ -281,7 +284,7 @@ export function adaptProductCard(p: RawProduct): Product {
   const attributes: ProductColorAttribute[] = Array.isArray(p?.colorways)
     ? p.colorways.map((c) => ({
         value: c?.value,
-        image: c?.main_image || imageUrl(c?.image) || imageUrl(c?.images?.[0]),
+        image: imageUrl(c?.main_image) || imageUrl(c?.image) || imageUrl(c?.images?.[0]),
       }))
     : Array.isArray(p?.attributes)
       ? p.attributes

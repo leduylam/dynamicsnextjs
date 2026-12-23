@@ -17,7 +17,7 @@ import {
   getInStockColorwayImages,
   type ColorwayForImages,
 } from "@utils/product-image-helpers";
-import { getImageUrl } from "@utils/get-image-url";
+import { getImageUrl, isBackendFallbackImage } from "@utils/get-image-url";
 import { useTranslation } from "next-i18next";
 interface ProductProps {
   product: Product;
@@ -138,7 +138,7 @@ const ProductCard: FC<ProductProps> = ({
     return getInStockColorways(colorways, variants)
       .map((cw) => {
         const raw = cw?.image || cw?.main_image || cw?.images?.[0]?.url;
-        return raw ? getImageUrl(raw) : null;
+        return raw && !isBackendFallbackImage(raw) ? getImageUrl(raw) : null;
       })
       .filter((u): u is string => typeof u === "string" && u.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps

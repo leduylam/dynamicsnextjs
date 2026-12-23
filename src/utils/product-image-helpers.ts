@@ -1,6 +1,6 @@
 import { Attachment } from "@framework/types";
 import { ProductImage } from "@/types/product-image";
-import { getImageUrl } from "@utils/get-image-url";
+import { getImageUrl, isBackendFallbackImage } from "@utils/get-image-url";
 
 export type ColorwayForImages = {
   value: string;
@@ -71,7 +71,7 @@ export function getProductImagesFromColorway(
   const seen = new Set<string>();
 
   const push = (path: string | undefined | null) => {
-    if (!path) return;
+    if (!path || isBackendFallbackImage(path)) return;
     const url = getImageUrl(path);
     if (url && !seen.has(url)) {
       seen.add(url);
