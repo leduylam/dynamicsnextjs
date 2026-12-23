@@ -1,12 +1,26 @@
 import Container from "@components/ui/container";
 import AccountNav from "@components/my-account/account-nav";
 import Breadcrumb from "@components/common/breadcrumb";
-import { memo } from "react";
+import { memo, useEffect } from "react";
+import { useRouter } from "next/router";
+import { useAuth } from "@contexts/auth/auth-context";
+import { ROUTES } from "@utils/routes";
 
 // ✅ OPTIMIZE: Memoize component để tránh re-render không cần thiết
 const AccountLayout = memo<{ children: React.ReactNode }>(function AccountLayout({
   children,
 }) {
+  const router = useRouter();
+  const { user, loading } = useAuth();
+
+  // Guard trải nghiệm (BE vẫn là nơi chặn): chưa đăng nhập / vừa đăng xuất ⇒ về signin, giữ locale.
+  useEffect(() => {
+    if (!loading && !user) router.replace(ROUTES.LOGIN);
+  }, [loading, user, router]);
+
+  // Chưa rõ phiên hoặc đang chuyển hướng ⇒ không dựng khung (tránh nháy).
+  if (loading || !user) return null;
+
   return (
     <>
       <Container>
