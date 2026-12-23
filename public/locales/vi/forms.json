@@ -52,6 +52,5 @@
     "label-current-password-for-email": "Mật khẩu hiện tại (bắt buộc khi đổi email)",
     "current-password-required": "Nhập mật khẩu hiện tại để đổi email",
     "password-mismatch": "Mật khẩu không khớp",
-    "email-exists": "Email đã tồn tại, vui lòng ấn 'Quên mật khẩu'",
     "register-failed": "Đăng ký thất bại, vui lòng thử lại."
 }

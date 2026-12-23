@@ -52,6 +52,5 @@
   "label-current-password-for-email": "Current password (required to change email)",
   "current-password-required": "Enter your current password to change your email",
   "password-mismatch": "Passwords do not match",
-  "email-exists": "This email is already registered. Please use 'Forgot password'.",
   "register-failed": "Registration failed. Please try again."
 }

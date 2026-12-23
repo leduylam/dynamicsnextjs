@@ -8,6 +8,15 @@ import Link from '@components/ui/link';
 import { ROUTES } from '@utils/routes';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
+
+// Khoá `errors` BE trả (FormRequest register) → tên ô của form.
+const API_FIELD_TO_FORM_FIELD: Record<string, keyof SignUpInputType> = {
+    name: 'name',
+    email: 'email',
+    password: 'password',
+    password_confirmation: 'confirmPassword',
+};
 
 const SignUpForm: React.FC = () => {
     const { t } = useTranslation();
@@ -34,18 +43,22 @@ const SignUpForm: React.FC = () => {
                     setSuccessMessage(data.data.message)
                     reset()
                 },
-                onError: (error: any) => {
-                    const message = error?.response?.data?.message;
+                onError: (error: unknown) => {
+                    const data = isAxiosError(error) ? error.response?.data : undefined;
                     window.scrollTo({ top: 400, behavior: 'smooth' });
-                    if (typeof message === "string" && message.includes("Email")) {
-                        setError("email", {
-                            type: "manual",
-                            message: t('forms:email-exists'),
-                        });
-                    } else {
+                    // 422: câu của BE (đã theo Accept-Language) hiện dưới đúng ô; câu chung chỉ khi không có lỗi theo trường.
+                    let hasFieldError = false;
+                    for (const [apiField, formField] of Object.entries(API_FIELD_TO_FORM_FIELD)) {
+                        const fieldMessage = data?.errors?.[apiField]?.[0];
+                        if (typeof fieldMessage === 'string' && fieldMessage) {
+                            setError(formField, { type: 'server', message: fieldMessage });
+                            hasFieldError = true;
+                        }
+                    }
+                    if (!hasFieldError) {
                         setError("root", {
                             type: "manual",
-                            message: message ?? t('forms:register-failed'),
+                            message: data?.message ?? t('forms:register-failed'),
                         });
                     }
                 }
