@@ -1,3 +1,4 @@
+import { useTranslation } from "next-i18next";
 import { Address } from "@framework/checkout/get-all-address";
 interface DeliveryAddressProps {
   items: Address[];
@@ -11,6 +12,7 @@ const CheckoutList = ({
   handleChangeRadios,
   addressId,
 }: DeliveryAddressProps) => {
+  const { t } = useTranslation("forms");
   return (
     <div className="shadow-product p-3">
       {items.map((address) => {
@@ -58,7 +60,7 @@ const CheckoutList = ({
         onClick={handleOtherAddress}
         className="inline-block mt-2 px-3 py-1 md:text-sm font-semibold font-body rounded-md cursor-pointer  hover:underline transition ease-in-out duration-300"
       >
-        Other Address ...
+        {t("text-orthers-address")}
       </p>
     </div>
   );

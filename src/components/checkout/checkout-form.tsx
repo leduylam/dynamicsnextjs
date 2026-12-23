@@ -11,7 +11,7 @@ import {
   useDeliveryAddressQuery,
   Address,
 } from "@framework/checkout/get-all-address";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CheckoutList from "./checkout-list";
 import { useRouter } from "next/router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -27,6 +27,8 @@ const CheckoutForm: React.FC = () => {
     register,
     handleSubmit,
     setValue,
+    getValues,
+    reset,
     formState: { errors },
   } = useForm<CheckoutInputType>({
     defaultValues: { shippingCountry: "VN", saveAddress: false },
@@ -36,6 +38,12 @@ const CheckoutForm: React.FC = () => {
     deliveryAddress ? deliveryAddress.length === 0 : false,
   );
   const [addressId, setAddressId] = useState<number | null>(null);
+  // Đang ở chế độ "Other Address": addressId = null là CHỦ Ý, đừng mặc định lại địa chỉ đầu.
+  const [isOtherAddress, setIsOtherAddress] = useState(false);
+  // Địa chỉ đang chọn trước khi bấm "Other Address" (Cancel trả về đây) + bản gõ dở của
+  // "Other Address" (bấm lại thì giữ bản gõ dở; chưa gõ gì thì form trống).
+  const prevAddressIdRef = useRef<number | null>(null);
+  const otherDraftRef = useRef<Partial<CheckoutInputType> | null>(null);
 
   // Đổ địa chỉ đã lưu vào form fields (BE đọc field, KHÔNG nhận address_id).
   const populateFromAddress = (a: Address) => {
@@ -90,7 +98,7 @@ const CheckoutForm: React.FC = () => {
   }
 
   // Chưa chọn địa chỉ nào mà đã có danh sách ⇒ mặc định địa chỉ đầu (chỉnh state lúc render).
-  if (deliveryAddress && deliveryAddress.length > 0 && addressId === null) {
+  if (deliveryAddress && deliveryAddress.length > 0 && addressId === null && !isOtherAddress) {
     setAddressId(deliveryAddress[0].id);
   }
 
@@ -110,10 +118,39 @@ const CheckoutForm: React.FC = () => {
     if (a) populateFromAddress(a);
   };
   const handleOtherAddress = () => {
+    prevAddressIdRef.current = addressId;
+    // Ô thuộc địa chỉ giao (kể cả tên/SĐT/email người nhận) về trống hoặc bản gõ dở;
+    // customerNote không thuộc địa chỉ nên giữ nguyên.
+    const draft = otherDraftRef.current;
+    const note = getValues("customerNote");
+    reset({
+      shippingCountry: "VN",
+      saveAddress: false,
+      ...draft,
+      customerNote: note,
+    });
     setIsFormVisible(true);
+    setIsOtherAddress(true);
     setAddressId(null);
   };
   const handleCancelForm = () => {
+    otherDraftRef.current = {
+      name: getValues("name"),
+      email: getValues("email"),
+      phone: getValues("phone"),
+      company: getValues("company"),
+      shippingAddressLine1: getValues("shippingAddressLine1"),
+      shippingCity: getValues("shippingCity"),
+      shippingStateProvince: getValues("shippingStateProvince"),
+      shippingCountry: getValues("shippingCountry"),
+      saveAddress: getValues("saveAddress"),
+    };
+    const prevId = prevAddressIdRef.current ?? deliveryAddress?.[0]?.id ?? null;
+    const a =
+      prevId != null ? deliveryAddress?.find((x) => x.id === prevId) : undefined;
+    if (a) populateFromAddress(a);
+    setIsOtherAddress(false);
+    setAddressId(prevId);
     setIsFormVisible(false);
   };
   return (
