@@ -9,6 +9,7 @@ import { ROUTES } from '@utils/routes';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
+import { getAuthErrorMessage, getValidationMessage } from '@utils/login-error-message';
 
 // Khoá `errors` BE trả (FormRequest register) → tên ô của form.
 const API_FIELD_TO_FORM_FIELD: Record<string, keyof SignUpInputType> = {
@@ -20,6 +21,7 @@ const API_FIELD_TO_FORM_FIELD: Record<string, keyof SignUpInputType> = {
 
 const SignUpForm: React.FC = () => {
     const { t } = useTranslation();
+    const { t: tc } = useTranslation('common');
     const { mutate: signUp, isPending } = useSignUpMutation();
     const {
         register,
@@ -58,7 +60,10 @@ const SignUpForm: React.FC = () => {
                     if (!hasFieldError) {
                         setError("root", {
                             type: "manual",
-                            message: data?.message ?? t('forms:register-failed'),
+                            // 403 / 429 (giây chờ) / mạng / 5xx qua helper chung; ca lạ giữ câu "Đăng ký thất bại".
+                            message:
+                                getValidationMessage(error) ??
+                                getAuthErrorMessage(error, tc, t('forms:register-failed')),
                         });
                     }
                 }

@@ -5,6 +5,8 @@ import { useForm } from "react-hook-form";
 import { useUI } from "@contexts/ui.context";
 import { useForgetPasswordMutation } from "@framework/auth/use-forget-password";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
+import { getAuthErrorMessage, getValidationMessage } from "@utils/login-error-message";
 
 type FormValues = {
 	email: string;
@@ -16,8 +18,9 @@ const defaultValues = {
 
 const ForgetPasswordForm = () => {
 	const { setModalView, openModal, closeModal } = useUI();
-	const { mutate: forgetPassword } = useForgetPasswordMutation();
-	const [_, setError] = useState<string | null>(null);
+	const { t } = useTranslation("common");
+	const { mutate: forgetPassword, isPending } = useForgetPasswordMutation();
+	const [error, setError] = useState<string | null>(null);
 	const {
 		register,
 		handleSubmit,
@@ -31,14 +34,13 @@ const ForgetPasswordForm = () => {
 		return openModal();
 	}
 
-	const onSubmit = async (values: FormValues) => {
-		try {
-			await forgetPassword({
-				...values,
-			})
-		} catch {
-			setError('Invalid credentials. Please try again.');
-		}
+	const onSubmit = (values: FormValues) => {
+		setError(null);
+		forgetPassword(values, {
+			// Thành công: hook đóng modal + toast câu BE (giữ nguyên câu chống dò email).
+			onError: (err: unknown) =>
+				setError(getValidationMessage(err) ?? getAuthErrorMessage(err, t)),
+		});
 	};
 	return (
 		<div className="py-6 px-5 sm:p-8 bg-white mx-auto rounded-lg w-full sm:w-96 md:w-450px border border-gray-300">
@@ -71,7 +73,17 @@ const ForgetPasswordForm = () => {
 					errorKey={errors.email?.message}
 				/>
 
-				<Button type="submit" className="h-11 md:h-12 w-full mt-2">
+				{error && (
+					<p role="alert" className="text-sm text-red-600 text-center italic mb-2">
+						{error}
+					</p>
+				)}
+				<Button
+					type="submit"
+					loading={isPending}
+					disabled={isPending}
+					className="h-11 md:h-12 w-full mt-2"
+				>
 					Reset Password
 				</Button>
 			</form>

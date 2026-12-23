@@ -5,7 +5,8 @@ import { useUI } from "@contexts/ui.context";
 import { useTranslation } from "next-i18next";
 import PasswordInput from "@components/ui/password-input";
 import { useRouter } from "next/router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { getAuthErrorMessage, getValidationMessage } from "@utils/login-error-message";
 import { useResetPasswordMutation } from "@framework/auth/use-reset-password";
 
 type FormValues = {
@@ -17,9 +18,11 @@ type FormValues = {
 
 const ResetPasswordForm = () => {
   const { t } = useTranslation();
+  const { t: tc } = useTranslation("common");
   const router = useRouter();
   const { setModalView, openModal, closeModal } = useUI();
   const { mutate: resetPassword, isPending } = useResetPasswordMutation();
+  const [error, setError] = useState<string | null>(null);
   const {
     watch,
     register,
@@ -42,7 +45,11 @@ const ResetPasswordForm = () => {
   }
 
   const onSubmit = (values: FormValues) => {
-    resetPassword(values);
+    setError(null);
+    resetPassword(values, {
+      onError: (err: unknown) =>
+        setError(getValidationMessage(err) ?? getAuthErrorMessage(err, tc)),
+    });
   };
 
   return (
@@ -77,6 +84,11 @@ const ResetPasswordForm = () => {
             })}
           />
         </div>
+        {error && (
+          <p role="alert" className="text-sm text-red-600 text-center italic mt-3">
+            {error}
+          </p>
+        )}
         <Button
           loading={isPending}
           disabled={isPending}
