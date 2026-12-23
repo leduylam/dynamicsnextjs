@@ -137,16 +137,6 @@
   .subMenu li:hover > .categoryMegaMenu {
     @apply top-0 visible opacity-100;
   }
-  .categoryMenu > .subMenu > ul {
-    @apply py-6;
-  }
-  .categoryMenu > .subMenu > ul > li > a {
-    @apply py-2.5;
-  }
-  .categoryMenu:hover > .subMenu {
-    @apply visible opacity-100;
-    top: calc(100% + 10px) !important;
-  }
   .headerThree .headerMenu .menuItem > .megaMenu {
     @apply ltr:-left-32 rtl:-right-32 ltr:xl:left-0 rtl:xl:right-0;
   }

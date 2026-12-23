@@ -3,7 +3,7 @@
  "command": "npm run lint",
  "date": "2026-11-06",
  "files_scanned": 302,
- "total": 315,
+ "total": 310,
  "note": "Nợ cũ — finding chỉ tính lỗi MỚI so với danh sách này (file+rule+message+severity, so theo count).",
  "items": [
   {
@@ -133,13 +133,6 @@
    "count": 1
   },
   {
-   "file": "src/components/common/icon-card.tsx",
-   "rule": "@typescript-eslint/no-explicit-any",
-   "message": "Unexpected any. Specify a different type.",
-   "severity": "error",
-   "count": 1
-  },
-  {
    "file": "src/components/common/rating-display.tsx",
    "rule": "@typescript-eslint/no-explicit-any",
    "message": "Unexpected any. Specify a different type.",
@@ -211,13 +204,6 @@
   },
   {
    "file": "src/components/icons/menu-icon.tsx",
-   "rule": "@typescript-eslint/no-empty-object-type",
-   "message": "The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`. - If that'…'allowObjectTypes' rule option. - If you want a ty",
-   "severity": "error",
-   "count": 1
-  },
-  {
-   "file": "src/components/icons/thunder-icon.tsx",
    "rule": "@typescript-eslint/no-empty-object-type",
    "message": "The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`. - If that'…'allowObjectTypes' rule option. - If you want a ty",
    "severity": "error",
@@ -602,13 +588,6 @@
    "count": 3
   },
   {
-   "file": "src/components/ui/category-menu.tsx",
-   "rule": "@typescript-eslint/no-explicit-any",
-   "message": "Unexpected any. Specify a different type.",
-   "severity": "error",
-   "count": 2
-  },
-  {
    "file": "src/components/ui/checkbox.tsx",
    "rule": "@typescript-eslint/no-explicit-any",
    "message": "Unexpected any. Specify a different type.",
@@ -659,13 +638,6 @@
   },
   {
    "file": "src/components/ui/loaders/brand-card-loader.tsx",
-   "rule": "@typescript-eslint/no-explicit-any",
-   "message": "Unexpected any. Specify a different type.",
-   "severity": "error",
-   "count": 1
-  },
-  {
-   "file": "src/components/ui/loaders/card-icon-loader.tsx",
    "rule": "@typescript-eslint/no-explicit-any",
    "message": "Unexpected any. Specify a different type.",
    "severity": "error",
