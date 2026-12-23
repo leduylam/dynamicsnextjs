@@ -8,12 +8,15 @@ import BucketList from "./bucket-list";
 interface Item {
   id?: string | number;
   name: string;
+  display_label?: string;
   value: string;
   slug?: string;
   product_name?: string;
 }
 
 interface SizeFilterProps {
+  /** Mã nhóm ổn định (color, size…) — rẽ nhánh UI theo đây; `title` chỉ để hiển thị. */
+  code?: string;
   title?: string;
   items?: Item[];
 }
@@ -68,7 +71,7 @@ function buildNextQuery(
 
 /** ========================================================= */
 
-export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
+export const SizeFilter = ({ code, title, items = [] }: SizeFilterProps) => {
   const { t } = useTranslation("common");
   const router = useRouter();
   const { query, isReady, asPath } = router;
@@ -83,10 +86,10 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
 
   // —— BUCKET CHO COLOR —— (FE chỉ gửi bucket)
   const colorBuckets = useMemo(() => {
-    if (title !== "Color" || !items?.length)
+    if (code !== "color" || !items?.length)
       return {} as Record<string, string[]>;
     return buildColorBuckets(items);
-  }, [title, items]);
+  }, [code, items]);
 
   const bucketNames = useMemo(() => Object.keys(colorBuckets), [colorBuckets]);
 
@@ -156,7 +159,7 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
   }
 
   const sizeBuckets = useMemo(() => {
-    if (title !== "Size" || !items?.length) return null;
+    if (code !== "size" || !items?.length) return null;
     return buildSizeBuckets(
       items.map((item) => ({
         value: item.value,
@@ -166,7 +169,7 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
         // tags can be added if present in Item
       }))
     );
-  }, [title, items]);
+  }, [code, items]);
 
   return (
     <div className="block border-b border-gray-300 pb-7">
@@ -175,7 +178,7 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
       </h3>
 
       <div className="mt-2 flex flex-col space-y-4">
-        {title === "Color" ? (
+        {code === "color" ? (
           <>
             {bucketNames.slice(0, visibleCount).map((bucket) => {
               const { checked, indeterminate, hit, total } =
@@ -209,7 +212,7 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
               </p>
             )}
           </>
-        ) : title === "Size" && sizeBuckets ? (
+        ) : code === "size" && sizeBuckets ? (
           <>
             {sizeBuckets &&
               (
@@ -236,7 +239,9 @@ export const SizeFilter = ({ title, items = [] }: SizeFilterProps) => {
                 <CheckBox
                   key={item.id ?? `${g}-${item.value}`}
                   label={
-                    <span className="flex items-center">{item.value}</span>
+                    <span className="flex items-center">
+                      {item.display_label ?? item.value}
+                    </span>
                   }
                   name={g}
                   checked={checked}

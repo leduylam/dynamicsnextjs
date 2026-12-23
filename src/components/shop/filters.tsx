@@ -6,7 +6,7 @@ import { useTranslation } from "next-i18next";
 import isEmpty from "lodash/isEmpty";
 import { SizeFilter } from "./size-filter";
 import { useSizeQuery } from "@framework/product/get-all-size";
-import { getVariations } from "@framework/utils/get-variations";
+import groupBy from "lodash/groupBy";
 type Props = { slug?: string };
 export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
   const router = useRouter();
@@ -14,7 +14,11 @@ export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
   const { pathname, query } = router;
   const isCategoryRoute = pathname?.startsWith("/categories");
   const { data } = useSizeQuery({ ...(slug ? { slug } : {}), ...query });
-  const variations = useMemo(() => getVariations(data), [data]);
+  // Nhóm theo `code` ổn định (không theo tên đã dịch); nhãn nhóm = display_name.
+  const variations = useMemo(
+    () => groupBy(data ?? [], (a: { code?: string; name: string }) => a.code ?? a.name),
+    [data]
+  );
   const activeFilterTags = useMemo(() => {
     const entries = Object.entries(query).filter(
       ([key]) => !(isCategoryRoute && key === "slug")
@@ -72,11 +76,12 @@ export const ShopFilters: React.FC<Props> = React.memo(({ slug }) => {
       <BrandFilter slug={slug} />
       {/* <PriceFilter /> */}
       {/* <ColorFilter /> */}
-      {Object.keys(variations).map((variation) => (
+      {Object.keys(variations).map((code) => (
         <SizeFilter
-          key={variation}
-          title={variation}
-          items={variations[variation]}
+          key={code}
+          code={code}
+          title={variations[code][0]?.display_name ?? variations[code][0]?.name}
+          items={variations[code]}
         />
       ))}
     </div>

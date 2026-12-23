@@ -210,8 +210,9 @@ export function adaptProductArray(body: any) {
 }
 
 /**
- * admin-vgd attributes: [{ name, code, values: [{ value, label }] }]
- * → mảng phẳng [{ id, name, value, label }] để getVariations() groupBy "name".
+ * admin-vgd attributes: [{ name, code, display_name, values: [{ value, label, display_label }] }]
+ * → mảng phẳng [{ id, name, code, display_name, value, label, display_label }].
+ * `name`/`value` canonical (key lọc gửi BE); `display_*` theo locale, thiếu dịch = canonical.
  */
 export function adaptAttributes(body: any) {
   const attrs = unwrap<any[]>(body) ?? [];
@@ -219,8 +220,11 @@ export function adaptAttributes(body: any) {
     (attr?.values ?? []).map((v: any, i: number) => ({
       id: `${attr?.code ?? attr?.name}-${v?.value ?? i}`,
       name: attr?.name,
+      code: attr?.code,
+      display_name: attr?.display_name ?? attr?.name,
       value: v?.value,
       label: v?.label ?? v?.display_value ?? v?.value,
+      display_label: v?.display_label ?? v?.label ?? v?.display_value ?? v?.value,
     })),
   );
 }
