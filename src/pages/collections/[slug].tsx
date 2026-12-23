@@ -6,10 +6,14 @@ import { findCollecitonBySlug } from "@framework/collecttion/get-all-collection"
 import { isAxiosError } from "axios";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { QueryClient, dehydrate } from "@tanstack/react-query";
+import { ProductGrid } from "@components/product/product-grid";
+import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
+import { fetchProducts } from "@framework/product/get-all-products";
 
 export default function Collections({ collection }: { collection?: CollectionDetail | null }) {
   const { t } = useTranslation("common");
-  // API chỉ trả product_ids (chưa có thẻ sản phẩm) ⇒ chỉ báo "chưa có sản phẩm" khi thật sự rỗng.
+  // Thẻ sản phẩm lấy qua products/list?collection_slug= (show chỉ trả product_ids) ⇒ rỗng khi không có id nào.
   const isEmpty = (collection?.product_ids ?? []).length === 0;
   return (
     <div className="border-t-2 border-borderBottom">
@@ -17,11 +21,12 @@ export default function Collections({ collection }: { collection?: CollectionDet
         <div className={`flex pt-8 pb-16 lg:pb-20`}>
           <div className="w-full">
             <CollectionTopBar data={collection} />
-            <div className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 lg:gap-x-5 xl:gap-x-7 gap-y-3 xl:gap-y-5 2xl:gap-y-8`}>
-              {isEmpty && (
-                <p className="col-span-full text-center text-body">{t("text-collection-empty")}</p>
-              )}
-            </div>
+            {isEmpty ? (
+              <p className="text-center text-body">{t("text-collection-empty")}</p>
+            ) : (
+              // slug: undefined chặn ProductGrid trộn `slug` của route vào category_slug.
+              <ProductGrid queryOptions={{ slug: undefined, collection_slug: collection?.slug }} />
+            )}
           </div>
         </div>
       </Container>
@@ -45,9 +50,22 @@ export const getServerSideProps: GetServerSideProps = async ({ params, locale })
   }
   if (!collection) return { notFound: true };
 
+  // Prefetch trang đầu cho khách vãng lai (giá do client lấy sau khi có phiên — như trang category).
+  // Lỗi list không làm hỏng trang: prefetch nuốt lỗi, client tự fetch lại và hiện trạng thái lỗi của lưới.
+  const queryClient = new QueryClient();
+  if ((collection.product_ids ?? []).length > 0) {
+    await queryClient.prefetchInfiniteQuery({
+      queryKey: [API_ENDPOINTS.PRODUCTS, { collection_slug: collection.slug, limit: 8, locale }, null],
+      queryFn: ({ pageParam = 1, queryKey }) => fetchProducts({ pageParam, queryKey, token: null }),
+      initialPageParam: 1,
+      staleTime: 1000 * 60 * 5,
+    });
+  }
+
   return {
     props: {
       ...(await serverSideTranslations(locale!, ["common", "forms", "footer"])),
+      dehydratedState: dehydrate(queryClient),
       collection,
     },
   };

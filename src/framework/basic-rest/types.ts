@@ -24,6 +24,8 @@ export type ProductsQueryOptionsType = {
 export type QueryOptionsType = {
   text?: string;
   slug?: string | string[];
+  /** Lọc theo collection (slug gốc) — BE `products/list?collection_slug=`; không gửi sort ⇒ thứ tự theo position. */
+  collection_slug?: string;
   category?: string;
   status?: string;
   limit?: number;
