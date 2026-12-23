@@ -52,6 +52,8 @@ const nextConfig = {
     ],
   },
   turbopack: {},
+  // Back / Forward về danh sách đã cuộn tải thêm: trả lại đúng vị trí cuộn (Pages Router mặc định không làm).
+  experimental: { scrollRestoration: true },
   // Link trong mail đơn cũ trỏ `/order/{id}` (404) — trang chi tiết thật là
   // `/my-account/orders/[id]`. `/order` (không id) là trang riêng, không đụng.
   // Kill-switch `public/sw.js` phải được trình duyệt lấy bản mới ngay, không bị

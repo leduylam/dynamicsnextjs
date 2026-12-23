@@ -20,6 +20,7 @@ import "@styles/custom-plugins.css";
 import "@styles/tailwind.css";
 import "@styles/rc-drawer.css";
 import "@framework/utils/http";
+import { keepDeeperCache } from "@framework/utils/keep-deeper-cache";
 import { getDirection } from "@utils/get-direction";
 import { installStaleChunkReload } from "@utils/reload-on-stale-chunk";
 import { appWithTranslation } from "next-i18next";
@@ -51,7 +52,9 @@ const CustomApp = ({ Component, pageProps }: AppProps) => {
   return (
     <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
       <QueryClientProvider client={queryClient}>
-        <HydrationBoundary state={pageProps.dehydratedState}>
+        <HydrationBoundary
+          state={keepDeeperCache(pageProps.dehydratedState, queryClient)}
+        >
           <ManagedUIContext>
             <Layout pageProps={pageProps}>
               <DefaultSeo />
