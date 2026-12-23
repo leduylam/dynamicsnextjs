@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { CartProvider } from "./cart/cart.context";
 import { AuthProvider, useAuth } from "./auth/auth-context";
 import type { Product } from "@framework/types";
 
@@ -302,6 +301,15 @@ export const UIProvider: React.FC<React.PropsWithChildren> = (props) => {
   const setModalData = React.useCallback((data: ProductModalData) =>
     dispatch({ type: "SET_MODAL_DATA", data }), []);
 
+  // Giỏ cũ lưu localStorage `dsc-cart` (CartProvider đã gỡ, không ai đọc) — dọn khoá còn sót trên máy khách.
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem("dsc-cart");
+    } catch {
+      /* localStorage bị chặn (chế độ riêng tư) — bỏ qua */
+    }
+  }, []);
+
   useEffect(() => {
     if (loading) return;
     if (user) authorize();
@@ -353,8 +361,6 @@ interface ManagedUIContextProps {
 
 export const ManagedUIContext = ({ children }: ManagedUIContextProps) => (
   <AuthProvider>
-    <CartProvider>
-      <UIProvider>{children}</UIProvider>
-    </CartProvider>
+    <UIProvider>{children}</UIProvider>
   </AuthProvider>
 );

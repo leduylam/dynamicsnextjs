@@ -1,6 +1,9 @@
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import http from "@framework/utils/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "next-i18next";
+import { toast } from "react-toastify";
+import { getCartErrorMessage } from "./cart-error";
 
 interface CartResponse {
   success: boolean;
@@ -20,13 +23,16 @@ export const clearItemFromCart = async (
 
 export const useClearItemFromCart = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation("common");
   return useMutation({
     mutationFn: (id: number | string) => clearItemFromCart(id),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: [API_ENDPOINTS.CARTS] });
     },
     onError: (error) => {
-      console.log(error, "Remove cart item error response");
+      toast.error(getCartErrorMessage(error, t("text-cart-error-generic")), {
+        autoClose: 4000,
+      });
     },
   });
 };

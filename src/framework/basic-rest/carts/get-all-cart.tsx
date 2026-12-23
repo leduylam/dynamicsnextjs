@@ -1,7 +1,6 @@
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { useQuery } from "@tanstack/react-query";
-import { State } from "@contexts/cart/cart.reducer";
 import { getToken, hasSessionHint } from "@framework/utils/get-token";
 
 /** Ưu tiên promotion_price, không có thì product_price, cuối cùng price */
@@ -89,13 +88,18 @@ interface ApiCart {
 }
 
 /**
- * `State` (giỏ client) + 4 cột tiền server của `ApiCart`.
+ * Giỏ đã adapt + 4 cột tiền server của `ApiCart`.
  * Checkout card cần cấu thành tổng tiền (sub total / giảm giá / ship), không chỉ
  * `total` — trước đây queryFn nuốt 4 field này nên card phải lấy `total` làm cả
  * Subtotal lẫn Total. Để optional: consumer khác (`cart.tsx`, `cart-button.tsx`)
  * không đổi, và cart chưa nạp vẫn hợp lệ.
  */
-interface CartWithTotals extends State {
+interface CartWithTotals {
+  items: AdaptedCartItem[];
+  isEmpty: boolean;
+  totalItems: number;
+  totalUniqueItems: number;
+  total: number;
   subtotal?: number;
   discount_amount?: number;
   tax_amount?: number;

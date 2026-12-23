@@ -189,6 +189,7 @@
   "text-quantity-available": "Quantity available",
   "text-cart-limit-reached": "You already have {{qty}} in your cart — that is all the stock available.",
   "text-cart-line-at-limit": "Maximum available stock ({{stock}}) reached.",
+  "text-cart-error-generic": "Could not update your cart. Please try again.",
   "text-cart-line-over-stock": "Only {{stock}} in stock — please reduce the quantity before checkout.",
   "login-helper": "Login with your email & password",
   "registration-helper": "By signing up, you agree to our",

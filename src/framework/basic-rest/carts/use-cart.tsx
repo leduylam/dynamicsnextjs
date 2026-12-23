@@ -1,4 +1,6 @@
-import { Item } from "@contexts/cart/cart.utils";
+import type { Item } from "./cart.types";
+import { getCartErrorMessage } from "./cart-error";
+import { useTranslation } from "next-i18next";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import http from "@framework/utils/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -82,6 +84,7 @@ async function addToCart(item: Item, quantity: number) {
 
 export const useCartMutation = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation("common");
   return useMutation({
     mutationFn: ({ item, quantity }: { item: Item; quantity: number }) =>
       addToCart(item, quantity),
@@ -100,7 +103,9 @@ export const useCartMutation = () => {
       });
     },
     onError: (error) => {
-      console.log(error, "Add to cart error response");
+      toast.error(getCartErrorMessage(error, t("text-cart-error-generic")), {
+        autoClose: 4000,
+      });
     },
   });
 };

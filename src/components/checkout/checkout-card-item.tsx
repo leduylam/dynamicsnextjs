@@ -1,4 +1,4 @@
-import { Item } from "@contexts/cart/cart.utils";
+import { Item } from "@framework/carts/cart.types";
 import { generateCartItemName } from "@utils/generate-cart-item-name";
 import Image from "next/image";
 import Link from "@components/ui/link";

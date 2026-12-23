@@ -189,6 +189,7 @@
     "text-quantity-available": "Số lượng còn",
     "text-cart-limit-reached": "Trong giỏ đã có {{qty}} — đã đủ toàn bộ số lượng còn.",
     "text-cart-line-at-limit": "Đã đạt số lượng còn tối đa ({{stock}}).",
+    "text-cart-error-generic": "Không cập nhật được giỏ hàng. Vui lòng thử lại.",
     "text-cart-line-over-stock": "Chỉ còn {{stock}} — vui lòng giảm số lượng trước khi thanh toán.",
     "login-helper": "Đăng nhập bằng tài khoản của bạn",
     "registration-helper": "Đăng ký với email và mật khẩu",

@@ -1,5 +1,5 @@
 import Link from "@components/ui/link";
-import type { Item } from "@contexts/cart/cart.utils";
+import type { Item } from "@framework/carts/cart.types";
 import { useTranslation } from "next-i18next";
 import Image from "next/image";
 import { motion } from "framer-motion";
