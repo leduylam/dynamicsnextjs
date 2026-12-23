@@ -54,22 +54,42 @@ const fetchProducts = async ({
   return adaptProductList(data);
 };
 
-const useProductsQuery = (options: QueryOptionsType) => {
-  const { isAuthorized } = useUI();
+/** Dữ liệu trang đầu SSR prefetch coi là tươi ngần này — cùng giá trị ở prefetch và hook để hydrate không bị tải lại. */
+export const PRODUCT_LIST_STALE_TIME = 1000 * 60 * 5;
+
+/**
+ * MỘT nguồn dựng khoá danh sách sản phẩm, cho cả hook client lẫn các prefetch SSR
+ * (search, category, collection). `canSortByPrice` = người đã đăng nhập; khách thì
+ * link cũ `sort_by=low-high|high-low` coi như mặc định. `audience` = `null` cho
+ * khách vãng lai (SSR luôn là khách), id user khi đã có phiên.
+ */
+export const productListQueryKey = (
+  options: QueryOptionsType & { locale?: string },
+  audience: number | string | null,
+  canSortByPrice: boolean,
+) => {
   const normalizedSlug = Array.isArray(options.slug)
     ? options.slug.join("/")
     : options.slug;
-
-  // Khách không xem được giá: link cũ `sort_by=low-high|high-low` coi như mặc định
-  // (không gửi sort giá). Cùng cờ `isAuthorized` với việc hiện giá trên thẻ.
   const { sort_by, ...restOptions } = options as QueryOptionsType & {
     sort_by?: string | string[];
   };
   const stableOptions = {
     ...restOptions,
-    ...(sort_by && (isAuthorized || !isPriceSort(sort_by)) ? { sort_by } : {}),
+    ...(sort_by && (canSortByPrice || !isPriceSort(sort_by)) ? { sort_by } : {}),
     slug: normalizedSlug,
   };
+  return [API_ENDPOINTS.PRODUCTS, stableOptions, audience] as const;
+};
+
+/** Khoá prefetch SSR: luôn bản khách vãng lai. */
+export const guestProductListQueryKey = (
+  options: QueryOptionsType & { locale?: string },
+) =>
+  productListQueryKey(options, null, false);
+
+const useProductsQuery = (options: QueryOptionsType) => {
+  const { isAuthorized } = useUI();
 
   // Mảnh khoá định danh — bắt buộc với mọi query mang giá, xem
   // `usePriceAudienceKey`. Chính query này là chỗ triệu chứng lộ ra:
@@ -78,7 +98,7 @@ const useProductsQuery = (options: QueryOptionsType) => {
   const audience = usePriceAudienceKey();
 
   return useInfiniteQuery<PaginatedProduct, Error>({
-    queryKey: [API_ENDPOINTS.PRODUCTS, stableOptions, audience],
+    queryKey: productListQueryKey(options, audience, isAuthorized),
     queryFn: fetchProducts,
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
@@ -86,7 +106,9 @@ const useProductsQuery = (options: QueryOptionsType) => {
       const totalPages = lastPage.last_page ?? 1;
       return currentPage < totalPages ? currentPage + 1 : undefined;
     },
-    staleTime: 0,
+    // Khách: trang đầu đã hydrate từ SSR còn tươi ⇒ không tải lại. Người đã
+    // đăng nhập có khoá khác (audience = id) nên không có cache hydrate, vẫn fetch.
+    staleTime: PRODUCT_LIST_STALE_TIME,
     gcTime: 0,
     refetchOnMount: true,
   });

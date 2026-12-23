@@ -7,8 +7,11 @@ import SearchTopBar from "@components/shop/top-bar";
 import Breadcrumb from "@components/common/breadcrumb";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { GetServerSideProps } from "next";
-import { fetchProducts } from "@framework/product/get-all-products";
-import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
+import {
+  fetchProducts,
+  guestProductListQueryKey,
+  PRODUCT_LIST_STALE_TIME,
+} from "@framework/product/get-all-products";
 import { QueryClient, dehydrate } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
@@ -115,12 +118,11 @@ export const getServerSideProps: GetServerSideProps = async ({
 
   try {
     await queryClient.prefetchInfiniteQuery({
-      // `null` = bản khách vãng lai, khớp `usePriceAudienceKey` lúc chưa có
-      // phiên. Thiếu mảnh này thì khoá SSR khác khoá client ⇒ prefetch vô dụng,
-      // trang search hydrate ra skeleton rồi mới fetch lại.
-      queryKey: [API_ENDPOINTS.PRODUCTS, searchQuery, null],
+      // Khoá dựng từ CÙNG hàm với `useProductsQuery` (bản khách vãng lai).
+      queryKey: guestProductListQueryKey(searchQuery),
       queryFn: fetchProducts,
       initialPageParam: 1,
+      staleTime: PRODUCT_LIST_STALE_TIME,
     });
   } catch {
     // Prefetch failures fall back to client-side fetching.

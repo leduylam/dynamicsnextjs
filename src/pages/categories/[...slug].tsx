@@ -5,8 +5,11 @@ import { ShopFilters } from "@components/shop/filters";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { GetServerSideProps } from "next";
 import { QueryClient, dehydrate } from "@tanstack/react-query";
-import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { fetchProducts } from "@framework/product/get-all-products";
+import {
+  fetchProducts,
+  guestProductListQueryKey,
+  PRODUCT_LIST_STALE_TIME,
+} from "@framework/product/get-all-products";
 import { fetchCategoryBySlug } from "@framework/category/get-category";
 import Breadcrumb from "@components/common/breadcrumb";
 import StickyBox from "react-sticky-box";
@@ -91,14 +94,8 @@ export const getServerSideProps: GetServerSideProps<{
     // Lấy tên category thật từ backend (mirror client-vgd) thay vì suy từ slug.
     fetchCategoryBySlug(normalizedSlug, locale ?? undefined),
     queryClient.prefetchInfiniteQuery({
-      // `null` ở cuối = "bản của khách vãng lai" (`usePriceAudienceKey` trả
-      // `null` khi chưa có phiên), phải khớp đúng khoá `useProductsQuery` dùng
-      // — sai một mảnh là client không dùng được prefetch, hydrate ra skeleton.
-      queryKey: [
-        API_ENDPOINTS.PRODUCTS,
-        { slug: normalizedSlug, limit: 8, locale },
-        null,
-      ],
+      // Khoá dựng từ CÙNG hàm với `useProductsQuery` (bản khách vãng lai: `null`).
+      queryKey: guestProductListQueryKey({ slug: normalizedSlug, limit: 8, locale }),
       queryFn: ({ pageParam = 1, queryKey }) =>
         fetchProducts({
           pageParam,
@@ -106,7 +103,7 @@ export const getServerSideProps: GetServerSideProps<{
           token: null,
         }),
       initialPageParam: 1,
-      staleTime: 1000 * 60 * 5,
+      staleTime: PRODUCT_LIST_STALE_TIME,
     }),
   ]);
 

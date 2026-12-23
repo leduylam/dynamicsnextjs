@@ -8,8 +8,11 @@ import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { QueryClient, dehydrate } from "@tanstack/react-query";
 import { ProductGrid } from "@components/product/product-grid";
-import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { fetchProducts } from "@framework/product/get-all-products";
+import {
+  fetchProducts,
+  guestProductListQueryKey,
+  PRODUCT_LIST_STALE_TIME,
+} from "@framework/product/get-all-products";
 
 export default function Collections({ collection }: { collection?: CollectionDetail | null }) {
   const { t } = useTranslation("common");
@@ -55,10 +58,10 @@ export const getServerSideProps: GetServerSideProps = async ({ params, locale })
   const queryClient = new QueryClient();
   if ((collection.product_ids ?? []).length > 0) {
     await queryClient.prefetchInfiniteQuery({
-      queryKey: [API_ENDPOINTS.PRODUCTS, { collection_slug: collection.slug, limit: 8, locale }, null],
+      queryKey: guestProductListQueryKey({ collection_slug: collection.slug, limit: 8, locale }),
       queryFn: ({ pageParam = 1, queryKey }) => fetchProducts({ pageParam, queryKey, token: null }),
       initialPageParam: 1,
-      staleTime: 1000 * 60 * 5,
+      staleTime: PRODUCT_LIST_STALE_TIME,
     });
   }
 
