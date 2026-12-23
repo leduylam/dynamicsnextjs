@@ -22,6 +22,7 @@ import "@styles/rc-drawer.css";
 import "@framework/utils/http";
 import { keepDeeperCache } from "@framework/utils/keep-deeper-cache";
 import { getDirection } from "@utils/get-direction";
+import { rememberSitePath } from "@utils/last-site-path";
 import { installStaleChunkReload } from "@utils/reload-on-stale-chunk";
 import { appWithTranslation } from "next-i18next";
 
@@ -47,6 +48,9 @@ const CustomApp = ({ Component, pageProps }: AppProps) => {
     document.documentElement.dir = dir;
   }, [dir]);
   useEffect(() => installStaleChunkReload(), []);
+  useEffect(() => {
+    if (router.isReady) rememberSitePath(router.asPath);
+  }, [router.isReady, router.asPath]);
   const Layout =
     (Component as typeof Component & { Layout?: PageLayout }).Layout || Noop;
   return (
