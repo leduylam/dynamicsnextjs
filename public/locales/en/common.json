@@ -200,6 +200,8 @@
   "text-scroll-to-top": "Scroll to top",
   "text-out-of-stock": "Out of stock",
   "text-retail": "Retail",
+  "text-loading-price": "Loading price…",
+  "text-quantity-available": "Quantity available",
   "login-helper": "Login with your email & password",
   "registration-helper": "By signing up, you agree to our",
   "forgot-password-helper": "We'll send you a link to reset your password",

@@ -66,11 +66,11 @@ export default function SearchTopBar() {
         </div> */}
         <ListBox
           options={[
-            { name: 'Sorting Options', value: 'options' },
-            { name: 'Newest', value: 'newest' },
-            { name: 'Popularity', value: 'popularity' },
-            { name: 'Price: low to high', value: 'low-high' },
-            { name: 'Price: high to low', value: 'high-low' },
+            { name: t('text-sorting-options'), value: 'options' },
+            { name: t('text-newest'), value: 'newest' },
+            { name: t('text-popularity'), value: 'popularity' },
+            { name: t('text-price-low-high'), value: 'low-high' },
+            { name: t('text-price-high-low'), value: 'high-low' },
           ]}
         />
       </div>

@@ -384,7 +384,7 @@ const ProductCard: FC<ProductProps> = ({
           >
             {priceGated ? (
               <span className="block text-sm italic text-gray-400 animate-pulse">
-                Loading price…
+                {t("text-loading-price")}
               </span>
             ) : (
             <span

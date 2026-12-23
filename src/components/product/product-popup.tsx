@@ -260,7 +260,7 @@ export default function ProductPopup() {
 
               {isAuthorized && priceGated && (
                 <div className="mt-3 text-sm italic text-gray-400 animate-pulse">
-                  Loading price…
+                  {t("text-loading-price")}
                 </div>
               )}
               {isAuthorized && !priceGated && (
@@ -345,9 +345,9 @@ export default function ProductPopup() {
             {isAuthorized &&
               availableQuantity !== undefined &&
               (availableQuantity <= 0 ? (
-                <div className="text-red-600">Out of stock</div>
+                <div className="text-red-600">{t("text-out-of-stock")}</div>
               ) : (
-                <div>Quantity available: {availableQuantity}</div>
+                <div>{t("text-quantity-available")}: {availableQuantity}</div>
               ))}
 
             <div className="pt-2 md:pt-4">

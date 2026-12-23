@@ -29,6 +29,7 @@ import {
   getAllProductGalleryImages,
 } from "@utils/product-image-helpers";
 import { ProductImage } from "@/types/product-image";
+import { useTranslation } from "next-i18next";
 
 const productGalleryCarouselResponsive = {
   "768": {
@@ -45,6 +46,7 @@ const isColorVariant = (title: string) => {
 };
 
 const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
+  const { t } = useTranslation("common");
   const { data, isLoading } = useProductQuery(slug);
   const router = useRouter();
   const { isAuthorized } = useUI();
@@ -363,7 +365,7 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
             )}
             {isAuthorized && priceGated && (
               <div className="mt-5 text-sm italic text-gray-400 animate-pulse">
-                Loading price…
+                {t("text-loading-price")}
               </div>
             )}
             {isAuthorized && !priceGated && (
@@ -455,9 +457,9 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
             {isAuthorized &&
               selectedStock !== undefined &&
               (selectedStock <= 0 ? (
-                <div className="text-red-600">Out of stock</div>
+                <div className="text-red-600">{t("text-out-of-stock")}</div>
               ) : (
-                <div>Quantity available: {selectedStock}</div>
+                <div>{t("text-quantity-available")}: {selectedStock}</div>
               ))}
           </div>
 
