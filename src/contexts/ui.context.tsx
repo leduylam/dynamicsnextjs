@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { CartProvider } from "./cart/cart.context";
-import { AuthProvider, useAuth, type UserData } from "./auth/auth-context";
+import { AuthProvider, useAuth } from "./auth/auth-context";
 import type { Product } from "@framework/types";
 
 /** Dữ liệu modal xem nhanh sản phẩm (`ProductCard` đặt, `ProductPopup` đọc). */
@@ -349,11 +349,10 @@ export const useUI = () => {
 
 interface ManagedUIContextProps {
   children: React.ReactNode;
-  initialAuthData?: UserData | null;
 }
 
-export const ManagedUIContext = ({ children, initialAuthData }: ManagedUIContextProps) => (
-  <AuthProvider initialData={initialAuthData}>
+export const ManagedUIContext = ({ children }: ManagedUIContextProps) => (
+  <AuthProvider>
     <CartProvider>
       <UIProvider>{children}</UIProvider>
     </CartProvider>

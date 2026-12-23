@@ -4,7 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { ManagedUIContext } from "@contexts/ui.context";
 import ManagedModal from "@components/common/modal/managed-modal";
 import ManagedDrawer from "@components/common/drawer/managed-drawer";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider, HydrationBoundary } from "@tanstack/react-query";
 import { ToastContainer } from "react-toastify";
 import { DefaultSeo } from "@components/common/default-seo";
@@ -46,21 +46,11 @@ const CustomApp = ({ Component, pageProps }: AppProps) => {
   }, [dir]);
   const Layout =
     (Component as typeof Component & { Layout?: PageLayout }).Layout || Noop;
-  const authData = useMemo(() => {
-    try {
-      if (pageProps.__headers?.["x-auth-data"]) {
-        return JSON.parse(pageProps.__headers["x-auth-data"]);
-      }
-    } catch (error) {
-      console.error("Error parsing auth data:", error);
-    }
-    return null;
-  }, [pageProps.__headers]);
   return (
     <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
       <QueryClientProvider client={queryClient}>
         <HydrationBoundary state={pageProps.dehydratedState}>
-          <ManagedUIContext initialAuthData={authData}>
+          <ManagedUIContext>
             <Layout pageProps={pageProps}>
               <DefaultSeo />
               <Component {...pageProps} key={router.route} />

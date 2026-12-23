@@ -37,7 +37,6 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 interface AuthProviderProps {
   children: ReactNode;
-  initialData?: UserData | null;
 }
 
 const toSlug = (v: unknown): string =>
@@ -77,8 +76,7 @@ const WHOLESALE_ROLES = [
 ].map(toSlug);
 
 /**
- * Quyền hiển thị suy từ role/permission/tier — hàm thuần để dùng cả lúc khởi tạo
- * state (từ `initialData`) lẫn lúc đăng nhập/khôi phục phiên.
+ * Quyền hiển thị suy từ role/permission/tier — hàm thuần dùng lúc đăng nhập/khôi phục phiên.
  *
  * BE gate giá wholesale = users.pricing_tier ∈ {user, admin}
  * (BaseApiController::canViewWholesalePrice) — khách storefront KHÔNG có
@@ -86,42 +84,21 @@ const WHOLESALE_ROLES = [
  */
 const computeAccessRights = (
   checkRoles: string[],
-  checkPermissions: string[],
   pricingTier?: string | null,
 ): Record<string, boolean> => {
   const tierAllowed = WHOLESALE_TIERS.includes(toSlug(pricingTier));
   const roleAllowed = WHOLESALE_ROLES.some(
     (role) => checkRoles?.includes(role) ?? false,
   );
-  const canEdit =
-    ["admin"].map(toSlug).some((role) => checkRoles?.includes(role) ?? false) ||
-    ["edit"].some((perm) => checkPermissions?.includes(perm) ?? false);
-  return { canWholeSalePrice: tierAllowed || roleAllowed, canEdit };
+  return { canWholeSalePrice: tierAllowed || roleAllowed };
 };
 
-const accessRightsFromSession = (
-  data: UserData | null | undefined,
-): Record<string, boolean> =>
-  data
-    ? computeAccessRights(
-        normalizeRolesToSlugs(data.roles ?? []),
-        data.permissions ?? [],
-        data.user?.pricing_tier,
-      )
-    : {};
-
-export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
-  const [user, setUser] = useState<User | null>(initialData?.user || null);
-  const [roles, setRoles] = useState<string[]>(
-    initialData?.roles ? normalizeRolesToSlugs(initialData.roles) : [],
-  );
-  const [permissions, setPermissions] = useState<string[]>(
-    initialData?.permissions || [],
-  );
-  const [loading, setLoading] = useState<boolean>(!initialData);
-  const [accessRights, setAccessRights] = useState<Record<string, boolean>>(
-    () => accessRightsFromSession(initialData),
-  );
+export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [roles, setRoles] = useState<string[]>([]);
+  const [permissions, setPermissions] = useState<string[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [accessRights, setAccessRights] = useState<Record<string, boolean>>({});
   const queryClient = useQueryClient();
   const prevUserIdRef = useRef<number | null>(user?.id ?? null);
 
@@ -165,34 +142,15 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
 
   const checkAllAccessRights = (
     checkRoles: string[],
-    checkPermissions: string[],
     pricingTier?: string | null,
   ) => {
     setAccessRights((prev) => ({
       ...prev,
-      ...computeAccessRights(checkRoles, checkPermissions, pricingTier),
+      ...computeAccessRights(checkRoles, pricingTier),
     }));
   };
 
-  // `initialData` đổi giữa chừng (trang mới mang phiên SSR mới) ⇒ đồng bộ roles /
-  // quyền / loading ngay lúc render, không qua effect (một khung hình state cũ).
-  // Lần đầu đã được khởi tạo thẳng từ `initialData` ở các useState phía trên.
-  const [syncedInitialData, setSyncedInitialData] = useState(initialData);
-  if (syncedInitialData !== initialData) {
-    setSyncedInitialData(initialData);
-    if (initialData) {
-      setRoles(normalizeRolesToSlugs(initialData.roles ?? []));
-      setAccessRights((prev) => ({
-        ...prev,
-        ...accessRightsFromSession(initialData),
-      }));
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    if (initialData) return;
-
     let mounted = true;
     const abortController = new AbortController();
 
@@ -229,11 +187,7 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
         setUser(data.user ?? null);
         setRoles(roleSlugs);
         setPermissions(data.permissions ?? []);
-        checkAllAccessRights(
-          roleSlugs,
-          data.permissions ?? [],
-          data.user?.pricing_tier,
-        );
+        checkAllAccessRights(roleSlugs, data.user?.pricing_tier);
       } catch (err: unknown) {
         const error = err as {
           name?: string;
@@ -279,11 +233,7 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
             setUser(data.user ?? null);
             setRoles(roleSlugs);
             setPermissions(data.permissions ?? []);
-            checkAllAccessRights(
-              roleSlugs,
-              data.permissions ?? [],
-              data.user?.pricing_tier,
-            );
+            checkAllAccessRights(roleSlugs, data.user?.pricing_tier);
 
             if (mounted) setLoading(false);
             return;
@@ -326,18 +276,14 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
       mounted = false;
       abortController.abort();
     };
-  }, [initialData]);
+  }, []);
 
   const login = (userData: UserData) => {
     const roleSlugs = normalizeRolesToSlugs(userData.roles ?? []);
     setUser(userData.user);
     setRoles(roleSlugs);
     setPermissions(userData.permissions ?? []);
-    checkAllAccessRights(
-      roleSlugs,
-      userData.permissions ?? [],
-      userData.user?.pricing_tier,
-    );
+    checkAllAccessRights(roleSlugs, userData.user?.pricing_tier);
   };
 
   const updateUserFields = (patch: Partial<User>) => {
