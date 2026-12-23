@@ -4,7 +4,7 @@ import http from "@framework/utils/http";
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'next-i18next';
-import { AxiosError } from 'axios';
+import { getLoginErrorMessage } from '@utils/login-error-message';
 import { useAuth } from '@contexts/auth/auth-context';
 import { handleLoginSuccess } from '@utils/auth-helper';
 import { adaptLogin, adaptMe } from "@framework/utils/adapt";
@@ -49,17 +49,14 @@ export const useLoginMutation = () => {
       }
     },
     onError: (data: unknown) => {
-      if (data instanceof AxiosError && data?.response?.status === 401) {
-        // BE trả `message` đã dịch theo Accept-Language; thiếu thì dùng chuỗi dự phòng i18n.
-        toast.error(data.response.data?.message || t('login-failed'), {
-          position: "top-right",
-          autoClose: 2000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-        });
-      }
+      toast.error(getLoginErrorMessage(data, t), {
+        position: "top-right",
+        autoClose: 4000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
     },
   });
 };

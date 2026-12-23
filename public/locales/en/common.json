@@ -1,5 +1,9 @@
 {
   "login-failed": "Incorrect email or password.",
+  "login-forbidden": "This account cannot sign in. Please contact us for help.",
+  "login-rate-limited": "Too many sign-in attempts. Please try again later.",
+  "login-rate-limited-wait": "Too many sign-in attempts. Please try again in {{seconds}} seconds.",
+  "login-error-generic": "Could not sign in. Please try again.",
   "error-heading": "Looks like you are lost",
   "error-sub-heading": "We can't find the page you're looking for",
   "error-500-heading": "Something went wrong on our side",
