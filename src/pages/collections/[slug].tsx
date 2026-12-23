@@ -5,9 +5,11 @@ import { GetServerSideProps } from "next";
 import { findCollecitonBySlug } from "@framework/collecttion/get-all-collection";
 import ProductCard from "@components/product/product-card";
 import { isAxiosError } from "axios";
+import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 export default function Collections({ collection }: { collection?: CollectionDetail | null }) {
+  const { t } = useTranslation("common");
   const products = collection?.products ?? [];
   return (
     <div className="border-t-2 border-borderBottom">
@@ -25,7 +27,7 @@ export default function Collections({ collection }: { collection?: CollectionDet
                   />
                 ))
               ) : (
-                <p>Loading...</p>
+                <p className="col-span-full text-center text-body">{t("text-collection-empty")}</p>
               )}
             </div>
           </div>
