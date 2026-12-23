@@ -3,14 +3,14 @@ import Layout from "@components/layout/layout";
 import CollectionTopBar, { CollectionDetail } from "@components/collection/collection-top-bar";
 import { GetServerSideProps } from "next";
 import { findCollecitonBySlug } from "@framework/collecttion/get-all-collection";
-import ProductCard from "@components/product/product-card";
 import { isAxiosError } from "axios";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 export default function Collections({ collection }: { collection?: CollectionDetail | null }) {
   const { t } = useTranslation("common");
-  const products = collection?.products ?? [];
+  // API chỉ trả product_ids (chưa có thẻ sản phẩm) ⇒ chỉ báo "chưa có sản phẩm" khi thật sự rỗng.
+  const isEmpty = (collection?.product_ids ?? []).length === 0;
   return (
     <div className="border-t-2 border-borderBottom">
       <Container>
@@ -18,15 +18,7 @@ export default function Collections({ collection }: { collection?: CollectionDet
           <div className="w-full">
             <CollectionTopBar data={collection} />
             <div className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 lg:gap-x-5 xl:gap-x-7 gap-y-3 xl:gap-y-5 2xl:gap-y-8`}>
-              {products.length > 0 ? (
-                products.map((product) => (
-                  <ProductCard
-                    key={`product--key${product.id}`}
-                    product={product}
-                    variant="grid"
-                  />
-                ))
-              ) : (
+              {isEmpty && (
                 <p className="col-span-full text-center text-body">{t("text-collection-empty")}</p>
               )}
             </div>

@@ -1,42 +1,34 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useTranslation } from "next-i18next";
-import type { Product } from "@framework/types";
+
+// Khớp PublicCollectionResource (admin-vgd, GET /api/v1/collections/{slug}). API KHÔNG trả
+// mảng ảnh banner lẫn sản phẩm lồng — chỉ `product_ids`; ảnh là URL tuyệt đối.
 export interface CollectionDetail {
-  title?: string;
-  description?: string;
-  name?: string;
-  image?: string | null;
-  images?: { url: string }[] | null;
-  products?: Product[];
+  id: number;
+  name: string;
+  slug: string;
+  short_description?: string | null;
+  hero_image?: string | null;
+  hero_title?: string | null;
+  hero_subtitle?: string | null;
+  products_count?: number;
+  product_ids?: number[];
 }
-
-const imageUrl = (path: string) =>
-  `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://api.dynamicsportsvn.com"}/${path}`;
-
-// Ảnh banner xếp 3 cột: mỗi cột 2 ảnh theo chỉ số (0,3) (1,4) (2,5).
-const COLUMNS = [
-  { indexes: [0, 3], className: "" },
-  { indexes: [1, 4], className: "" },
-  { indexes: [2, 5], className: "hidden lg:block" },
-];
 
 const CollectionTopBar = ({ data }: { data?: CollectionDetail | null }) => {
   const { t } = useTranslation("common");
-  const collectionName = data?.name ?? data?.title ?? "";
-  // Dữ liệu suy ra từ props — tính lúc render, không qua state/effect.
-  const imagesBanner = (data?.images ?? []).map((image, index) => ({
-    id: index + 1,
-    src: image.url,
-  }));
+  const collectionName = data?.name ?? "";
+  const title = data?.hero_title || collectionName;
+  const description = data?.hero_subtitle || data?.short_description;
 
   return (
     <div className="min-h-screen text-gray-900">
       {/* Header with Logo */}
-      {data?.image && (
+      {data?.hero_image && (
         <header className="py-6 px-10 bg-white shadow-md flex justify-center">
           <Image
-            src={imageUrl(data.image)}
+            src={data.hero_image}
             alt={t("text-collection-logo-alt", { name: collectionName })}
             width={150}
             height={50}
@@ -53,7 +45,7 @@ const CollectionTopBar = ({ data }: { data?: CollectionDetail | null }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            {data?.title}
+            {title}
           </motion.h2>
           <motion.p
             className="text-base mb-6"
@@ -61,37 +53,13 @@ const CollectionTopBar = ({ data }: { data?: CollectionDetail | null }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            {data?.description}
+            {description}
           </motion.p>
         </div>
 
-        {/* Image Section */}
-        <ul className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-          {COLUMNS.map((column) => (
-            <li key={column.indexes[0]} className={column.className || undefined}>
-              {column.indexes.map((index, position) => {
-                const src = imagesBanner[index]?.src;
-                if (!src) return null;
-                return (
-                  <Image
-                    key={index}
-                    src={imageUrl(src)}
-                    alt={t("text-collection-image-alt", {
-                      name: collectionName,
-                      index: index + 1,
-                    })}
-                    width={500}
-                    height={300}
-                    className={`w-full object-cover rounded-lg shadow-md${position === 0 ? " mb-4" : ""}`}
-                  />
-                );
-              })}
-            </li>
-          ))}
-        </ul>
         {/* Related Products */}
         <h3 className="text-2xl font-bold mb-4">
-          {t("text-collection-heading", { name: data?.name ?? "" })}
+          {t("text-collection-heading", { name: collectionName })}
         </h3>
       </main>
     </div>
