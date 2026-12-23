@@ -1,7 +1,8 @@
 import { QueryOptionsType, Product } from "@framework/types";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import http from "@framework/utils/http";
-import { toApiSort } from "@framework/utils/product-sort";
+import { isPriceSort, toApiSort } from "@framework/utils/product-sort";
+import { useUI } from "@contexts/ui.context";
 import { adaptProductList } from "@framework/utils/adapt";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { usePriceAudienceKey } from "@contexts/auth/auth-context";
@@ -44,12 +45,19 @@ const fetchProducts = async ({ pageParam = 1, queryKey, token }: any) => {
 };
 
 const useProductsQuery = (options: QueryOptionsType) => {
+  const { isAuthorized } = useUI();
   const normalizedSlug = Array.isArray(options.slug)
     ? options.slug.join("/")
     : options.slug;
 
+  // Khách không xem được giá: link cũ `sort_by=low-high|high-low` coi như mặc định
+  // (không gửi sort giá). Cùng cờ `isAuthorized` với việc hiện giá trên thẻ.
+  const { sort_by, ...restOptions } = options as QueryOptionsType & {
+    sort_by?: string | string[];
+  };
   const stableOptions = {
-    ...options,
+    ...restOptions,
+    ...(sort_by && (isAuthorized || !isPriceSort(sort_by)) ? { sort_by } : {}),
     slug: normalizedSlug,
   };
 

@@ -13,6 +13,11 @@ const SORT_BY_TO_API: Record<string, string> = {
   "price-high-low": "price-high-low",
 };
 
+/** Ô sắp xếp theo giá chỉ có nghĩa với người xem được giá (cờ `isAuthorized`). */
+export function isPriceSort(sortBy?: string | string[]): boolean {
+  return toApiSort(sortBy)?.startsWith("price-") === true;
+}
+
 /** Giá trị `sort` gửi BE; undefined = mặc định (ô "Sắp xếp" hoặc giá trị lạ). */
 export function toApiSort(sortBy?: string | string[]): string | undefined {
   const raw = Array.isArray(sortBy) ? sortBy[0] : sortBy;

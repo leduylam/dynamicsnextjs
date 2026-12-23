@@ -10,7 +10,7 @@ import motionProps from '@components/common/drawer/motion';
 import { isEmpty } from 'lodash';
 import { useTranslation } from 'next-i18next';
 export default function SearchTopBar() {
-  const { openFilter, displayFilter, closeFilter } = useUI();
+  const { openFilter, displayFilter, closeFilter, isAuthorized } = useUI();
   const router = useRouter();
   const { t } = useTranslation('common');
   const { locale, query } = router
@@ -69,8 +69,13 @@ export default function SearchTopBar() {
             { name: t('text-sorting-options'), value: 'options' },
             { name: t('text-newest'), value: 'newest' },
             { name: t('text-popularity'), value: 'popularity' },
-            { name: t('text-price-low-high'), value: 'low-high' },
-            { name: t('text-price-high-low'), value: 'high-low' },
+            // Sắp theo giá chỉ hiện khi xem được giá (cùng cờ isAuthorized với thẻ sản phẩm)
+            ...(isAuthorized
+              ? [
+                  { name: t('text-price-low-high'), value: 'low-high' },
+                  { name: t('text-price-high-low'), value: 'high-low' },
+                ]
+              : []),
           ]}
         />
       </div>
