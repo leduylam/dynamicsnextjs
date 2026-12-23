@@ -63,6 +63,53 @@ const normalizeRolesToSlugs = (roles: AuthRole[]): string[] => {
   return normalized;
 };
 
+const WHOLESALE_TIERS = ["user", "admin"];
+const WHOLESALE_ROLES = [
+  "admin",
+  "user",
+  "super-admin",
+  "corporate",
+  "sale",
+  "sales-manager",
+  "accounting",
+  "warehouse",
+  "designer",
+].map(toSlug);
+
+/**
+ * Quyền hiển thị suy từ role/permission/tier — hàm thuần để dùng cả lúc khởi tạo
+ * state (từ `initialData`) lẫn lúc đăng nhập/khôi phục phiên.
+ *
+ * BE gate giá wholesale = users.pricing_tier ∈ {user, admin}
+ * (BaseApiController::canViewWholesalePrice) — khách storefront KHÔNG có
+ * Spatie role nên phải check tier trước; role staff giữ làm fallback.
+ */
+const computeAccessRights = (
+  checkRoles: string[],
+  checkPermissions: string[],
+  pricingTier?: string | null,
+): Record<string, boolean> => {
+  const tierAllowed = WHOLESALE_TIERS.includes(toSlug(pricingTier));
+  const roleAllowed = WHOLESALE_ROLES.some(
+    (role) => checkRoles?.includes(role) ?? false,
+  );
+  const canEdit =
+    ["admin"].map(toSlug).some((role) => checkRoles?.includes(role) ?? false) ||
+    ["edit"].some((perm) => checkPermissions?.includes(perm) ?? false);
+  return { canWholeSalePrice: tierAllowed || roleAllowed, canEdit };
+};
+
+const accessRightsFromSession = (
+  data: UserData | null | undefined,
+): Record<string, boolean> =>
+  data
+    ? computeAccessRights(
+        normalizeRolesToSlugs(data.roles ?? []),
+        data.permissions ?? [],
+        data.user?.pricing_tier,
+      )
+    : {};
+
 export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(initialData?.user || null);
   const [roles, setRoles] = useState<string[]>(
@@ -72,7 +119,9 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
     initialData?.permissions || [],
   );
   const [loading, setLoading] = useState<boolean>(!initialData);
-  const [accessRights, setAccessRights] = useState<Record<string, boolean>>({});
+  const [accessRights, setAccessRights] = useState<Record<string, boolean>>(
+    () => accessRightsFromSession(initialData),
+  );
   const queryClient = useQueryClient();
   const prevUserIdRef = useRef<number | null>(user?.id ?? null);
 
@@ -119,52 +168,30 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
     checkPermissions: string[],
     pricingTier?: string | null,
   ) => {
-    // BE gate giá wholesale = users.pricing_tier ∈ {user, admin}
-    // (BaseApiController::canViewWholesalePrice) — khách storefront KHÔNG có
-    // Spatie role nên phải check tier trước; role staff giữ làm fallback.
-    const wholesaleTiers = ["user", "admin"];
-    const tierAllowed = wholesaleTiers.includes(toSlug(pricingTier));
-
-    const wholesaleRoles = [
-      "admin",
-      "user",
-      "super-admin",
-      "corporate",
-      "sale",
-      "sales-manager",
-      "accounting",
-      "warehouse",
-      "designer",
-    ];
-    const roleAllowed = wholesaleRoles
-      .map(toSlug)
-      .some((role) => checkRoles?.includes(role) ?? false);
-
     setAccessRights((prev) => ({
       ...prev,
-      canWholeSalePrice: tierAllowed || roleAllowed,
+      ...computeAccessRights(checkRoles, checkPermissions, pricingTier),
     }));
-    setAccessRight(
-      "canEdit",
-      ["admin"],
-      ["edit"],
-      checkRoles,
-      checkPermissions,
-    );
   };
 
-  useEffect(() => {
+  // `initialData` đổi giữa chừng (trang mới mang phiên SSR mới) ⇒ đồng bộ roles /
+  // quyền / loading ngay lúc render, không qua effect (một khung hình state cũ).
+  // Lần đầu đã được khởi tạo thẳng từ `initialData` ở các useState phía trên.
+  const [syncedInitialData, setSyncedInitialData] = useState(initialData);
+  if (syncedInitialData !== initialData) {
+    setSyncedInitialData(initialData);
     if (initialData) {
-      const r = normalizeRolesToSlugs(initialData.roles ?? []);
-      setRoles(r);
-      checkAllAccessRights(
-        r,
-        initialData.permissions ?? [],
-        initialData.user?.pricing_tier,
-      );
+      setRoles(normalizeRolesToSlugs(initialData.roles ?? []));
+      setAccessRights((prev) => ({
+        ...prev,
+        ...accessRightsFromSession(initialData),
+      }));
       setLoading(false);
-      return;
     }
+  }
+
+  useEffect(() => {
+    if (initialData) return;
 
     let mounted = true;
     const abortController = new AbortController();
