@@ -39,7 +39,7 @@ function Home() {
   const banner = useMemo(() => {
     if (!data?.item?.length) return [];
 
-    return data.item.map((banner: any) => ({
+    return data.item.map((banner) => ({
       id: banner.id,
       title: banner.title,
       slug: banner.url,

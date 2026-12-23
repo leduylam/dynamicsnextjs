@@ -73,7 +73,7 @@ const AccountDetails: React.FC = () => {
       initial="from"
       animate="to"
       exit="from"
-      //@ts-expect-error
+      //@ts-expect-error: fadeInTop trả string thường, framer-motion đòi literal union của Variants
       variants={fadeInTop(0.35)}
       className={`w-full flex flex-col`}
     >

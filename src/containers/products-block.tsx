@@ -7,7 +7,7 @@ import Alert from "@components/ui/alert";
 import cn from "classnames";
 
 interface ProductsProps {
-  sectionHeading?: any;
+  sectionHeading?: string;
   categorySlug?: string;
   className?: string;
   products?: Product[];

@@ -216,7 +216,11 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
           data.permissions ?? [],
           data.user?.pricing_tier,
         );
-      } catch (error: any) {
+      } catch (err: unknown) {
+        const error = err as {
+          name?: string;
+          response?: { status?: number };
+        };
         if (error.name === "AbortError" || error.name === "CanceledError") {
           return;
         }
@@ -265,7 +269,11 @@ export const AuthProvider = ({ children, initialData }: AuthProviderProps) => {
 
             if (mounted) setLoading(false);
             return;
-          } catch (refreshError: any) {
+          } catch (refreshErr: unknown) {
+            const refreshError = refreshErr as {
+              name?: string;
+              response?: { status?: number };
+            };
             if (
               refreshError.name === "AbortError" ||
               refreshError.name === "CanceledError"

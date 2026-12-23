@@ -1,6 +1,6 @@
 import ContentLoader from "react-content-loader";
 
-const CardRoundedLoader = (props: any) => (
+const CardRoundedLoader = (props: React.ComponentProps<typeof ContentLoader>) => (
 	<ContentLoader
 		speed={2}
 		width={197}

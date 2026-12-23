@@ -80,7 +80,7 @@ const RelatedProducts: React.FC<ProductsProps> = memo(
 
     if (error)
       return (
-        <p className="text-red-500">{(error as any)?.message ?? "Error"}</p>
+        <p className="text-red-500">{(error as Error | null)?.message ?? "Error"}</p>
       );
 
     return (

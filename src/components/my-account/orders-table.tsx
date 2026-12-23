@@ -28,7 +28,7 @@ const OrdersTable: React.FC = () => {
         initial="from"
         animate="to"
         exit="from"
-        //@ts-expect-error
+        //@ts-expect-error: fadeInTop trả string thường, framer-motion đòi literal union của Variants
         variants={fadeInTop(0.35)}
         className="w-full flex flex-col"
       >
@@ -77,7 +77,7 @@ const OrdersTable: React.FC = () => {
               </tr>
             </thead>
             <tbody className="text-sm lg:text-base">
-              {orders.map((order: any) => (
+              {orders.map((order) => (
                 <tr className="border-b border-gray-300 last:border-b-0" key={order.id}>
                   <td className="px-4 py-5 ltr:text-left rtl:text-right">
                     <Link
@@ -117,7 +117,7 @@ const OrdersTable: React.FC = () => {
           </table>
         ) : (
           <div className="w-full space-y-4">
-            {orders.map((order: any) => (
+            {orders.map((order) => (
               <ul
                 className="flex flex-col px-4 pt-5 pb-6 space-y-5 text-sm font-semibold border border-gray-300 rounded-md text-heading"
                 key={order.id}

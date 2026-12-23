@@ -2,13 +2,14 @@
 import { useWindowSize } from '@utils/use-window-size';
 import { useSsrCompatible } from '@utils/use-ssr-compatible';
 import Button from '@components/ui/button';
+import type { RetailerStore } from '@framework/retailer-locator/get-all-retailer';
 
 interface RetailerProps {
     isLoading: boolean
     fetchNextPage: () => void
     loadingMore: boolean
     hasNextPage: boolean
-    data: any
+    data?: { pages: { data: RetailerStore[] }[] }
 }
 const RetailerTable: React.FC<RetailerProps> = ({ isLoading, fetchNextPage, loadingMore, hasNextPage, data }) => {
     const { width } = useSsrCompatible(useWindowSize(), { width: 0, height: 0 });
@@ -31,8 +32,8 @@ const RetailerTable: React.FC<RetailerProps> = ({ isLoading, fetchNextPage, load
                         {isLoading && data?.pages.length ? (
                             <div className='text-center p-4'>Loadding...</div>
                         ) : (
-                            data?.pages.flatMap((page: any) => {
-                                return page.data.map((store: any) => (
+                            data?.pages.flatMap((page) => {
+                                return page.data.map((store) => (
                                     <ul className="grid grid-cols-4 gap-1 px-4 pt-5 pb-6 text-sm font-semibold border border-gray-300 rounded-md text-heading"
                                         key={store.id}
                                     >
@@ -70,8 +71,8 @@ const RetailerTable: React.FC<RetailerProps> = ({ isLoading, fetchNextPage, load
                         {isLoading && data?.pages.length ? (
                             <div>Loading...</div>
                         ) : (
-                            data?.pages.flatMap((page: any) => {
-                                return page.data.map((store: any) => (
+                            data?.pages.flatMap((page) => {
+                                return page.data.map((store) => (
                                     <ul className="flex flex-col px-4 pt-5 pb-6 space-y-5 text-sm font-semibold border border-gray-300 rounded-md text-heading"
                                         key={store.id}
                                     >

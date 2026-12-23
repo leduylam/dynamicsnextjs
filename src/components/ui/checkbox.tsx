@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 
 interface CheckBoxProps extends React.InputHTMLAttributes<HTMLInputElement> {
   labelKey?: string;
-  label?: string | any;
+  label?: React.ReactNode;
   indeterminate?: boolean; // thêm prop
 }
 

@@ -7,7 +7,7 @@ const ActiveLink = ({
   activeClassName,
   href,
   ...props
-}: any) => {
+}: React.ComponentProps<typeof Link> & { activeClassName?: string }) => {
   const pathname = usePathname();
   const isActive = pathname === href;
 

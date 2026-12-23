@@ -1,6 +1,6 @@
 import ContentLoader from "react-content-loader";
 
-const SearchResultLoader = (props: any) => (
+const SearchResultLoader = (props: React.ComponentProps<typeof ContentLoader>) => (
 	<ContentLoader
 		speed={2}
 		width={846}

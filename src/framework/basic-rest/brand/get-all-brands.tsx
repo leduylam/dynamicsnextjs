@@ -27,7 +27,9 @@ const fetchFilteredBrands = async (options: QueryOptionsType = {}) => {
   const list = unwrap<any[]>(data).map(adaptBrand);
   return { brands: list, brandsGrid: list, brandsTimer: list };
 };
-export const useBrandsQuery = (options: QueryOptionsType) => {
+export const useBrandsQuery = (
+  options: QueryOptionsType & { demoVariant?: string },
+) => {
   const normalizedSlug = Array.isArray(options.slug)
     ? options.slug.join("/")
     : options.slug;

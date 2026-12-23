@@ -38,7 +38,7 @@ const SignUpForm: React.FC = () => {
             confirmPassword
         },
             {
-                onSuccess: (data: any) => {
+                onSuccess: (data) => {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     setSuccessMessage(data.data.message)
                     reset()

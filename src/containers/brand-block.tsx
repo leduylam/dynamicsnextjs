@@ -86,7 +86,7 @@ const BrandBlock: React.FC<BrandProps> = React.memo(
     const { data, isLoading, error } = useBrandsQuery({
       limit: 8,
       demoVariant,
-    } as any);
+    });
 
     const brands = useMemo(() => {
       // Lọc brand không có logo (vd AHEAD/Titleist chưa upload) để carousel không

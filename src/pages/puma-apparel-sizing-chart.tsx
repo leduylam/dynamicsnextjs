@@ -21,7 +21,7 @@ export default function PumaApparelSizingChart() {
           <div className="flex flex-col">
             <div className="ltr:md:pl-8 rtl:md:pr-8 ">
               {pumaApparelSizingChart?.map((item) => (
-                // @ts-expect-error
+                // @ts-expect-error: react-scroll Element lệch kiểu children của React 19
                 <Element
                   key={item.title}
                   id={makeTitleToDOMId(item.title)}

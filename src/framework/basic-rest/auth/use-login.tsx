@@ -47,7 +47,7 @@ export const useLoginMutation = () => {
         toast.error("Failed to fetch user data");
       }
     },
-    onError: (data: any) => {
+    onError: (data: unknown) => {
       if (data instanceof AxiosError && data?.response?.status === 401) {
         // BE trả `message` đã dịch theo Accept-Language; thiếu thì dùng chuỗi dự phòng i18n.
         toast.error(data.response.data?.message || t('login-failed'), {

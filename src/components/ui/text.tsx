@@ -1,4 +1,4 @@
-import React, { JSXElementConstructor, CSSProperties } from 'react';
+import React, { CSSProperties } from 'react';
 import cn from 'classnames';
 import { sanitizeHtml } from '@utils/sanitize-html';
 
@@ -6,7 +6,7 @@ interface Props {
   variant?: Variant;
   className?: string;
   style?: CSSProperties;
-  children?: React.ReactNode | any;
+  children?: React.ReactNode;
   html?: string;
 }
 
@@ -14,7 +14,7 @@ type Variant = 'mediumHeading' | 'heading' | 'body' | 'pageHeading' | 'subHeadin
 
 const Text: React.FC<Props> = ({ style, className, variant = 'body', children, html }) => {
   const componentsMap: {
-    [P in Variant]: React.ComponentType<any> | string;
+    [P in Variant]: React.ElementType;
   } = {
     body: 'p',
     mediumHeading: 'h3',
@@ -23,7 +23,7 @@ const Text: React.FC<Props> = ({ style, className, variant = 'body', children, h
     subHeading: 'h2',
   };
 
-  const Component: JSXElementConstructor<any> | React.ReactElement<any> | React.ComponentType<any> | string = componentsMap![variant!];
+  const Component = componentsMap[variant];
 
   const htmlContentProps = html
     ? {

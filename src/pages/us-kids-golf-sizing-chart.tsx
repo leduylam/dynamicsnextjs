@@ -17,7 +17,7 @@ export default function UsKidGolfSizingChart() {
           <div className="flex justify-center">
             <div className="pt-0 md:w-2/3 ltr:md:pl-8 rtl:md:pr-8 lg:pt-2">
               {usKidSizingChart?.map((item) => (
-                // @ts-expect-error
+                // @ts-expect-error: react-scroll Element lệch kiểu children của React 19
                 <Element
                   key={item.title}
                   // id={makeTitleToDOMId(item.title)}

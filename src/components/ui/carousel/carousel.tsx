@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Swiper } from 'swiper/react';
+import { Swiper, type SwiperProps } from 'swiper/react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { Navigation, Scrollbar, Pagination, Autoplay } from 'swiper/modules';
@@ -25,11 +25,11 @@ type CarouselPropsType = {
   paginationPosition?: 'center' | 'left' | 'right';
   loop?: boolean;
   centeredSlides?: boolean;
-  breakpoints?: {} | any;
-  pagination?: {} | any;
-  navigation?: {} | any;
-  scrollbar?: {} | any;
-  autoplay?: {} | any;
+  breakpoints?: SwiperProps['breakpoints'];
+  pagination?: SwiperProps['pagination'];
+  navigation?: boolean | SwiperProps['navigation'];
+  scrollbar?: SwiperProps['scrollbar'];
+  autoplay?: SwiperProps['autoplay'];
   type?: 'rounded' | 'circle' | 'list';
   isFraction?: boolean;
 };

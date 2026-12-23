@@ -39,7 +39,7 @@ const HeroBlock: React.FC<Props> = React.memo(() => {
 
     // album.mobile/desktop từ adaptBanner đã là URL tuyệt đối → joinMedia giữ
     // nguyên (absolute-safe). KHÔNG tự ghép `${siteUrl}/${...}` → double-prefix.
-    return data.item.map((banner: any) => ({
+    return data.item.map((banner) => ({
       id: banner.id,
       title: banner.title,
       slug: banner.url,
@@ -77,7 +77,7 @@ const HeroBlock: React.FC<Props> = React.memo(() => {
           clickable: true,
         }}
       >
-        {banners?.map((banner: any) => (
+        {banners?.map((banner) => (
           <SwiperSlide
             className="carouselItem px-0 2xl:px-3.5"
             key={`banner--key-${banner?.id}`}
