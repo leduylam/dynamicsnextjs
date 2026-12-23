@@ -10,7 +10,6 @@ import {
 } from '@framework/customer/use-update-customer';
 import { useAuth } from '@contexts/auth/auth-context';
 import { useTranslation } from 'next-i18next';
-import { useEffect } from 'react';
 import { isAxiosError } from 'axios';
 
 const EMPTY: UpdateUserType = { name: '', phone: '', email: '', address: '', current_password: '' };
@@ -19,37 +18,42 @@ const EMPTY: UpdateUserType = { name: '', phone: '', email: '', address: '', cur
  * Hồ sơ khách — lưu thật qua `PUT /api/auth/jwt/profile` (2026-09-29; trước đó form không gọi API và
  * mỗi ô bị ghim `value` nên không gõ được). Đổi email ⇒ hiện ô mật khẩu hiện tại (BE bắt buộc).
  */
+type AuthUser = NonNullable<NonNullable<ReturnType<typeof useAuth>>['user']>;
+
 const AccountDetails: React.FC = () => {
-  const { t } = useTranslation();
   const authContext = useAuth();
   const user = authContext ? authContext.user : null;
+  // Form chỉ dựng khi đã có user, nạp thẳng vào defaultValues: reset() trong effect đến sau lúc
+  // useWatch đăng ký nên emailChanged = true lúc mới tải và ô mật khẩu hiện tại chặn việc lưu tên (#3284).
+  return user ? <AccountDetailsForm user={user} /> : null;
+};
+
+const AccountDetailsForm: React.FC<{ user: AuthUser }> = ({ user }) => {
+  const { t } = useTranslation();
+  const authContext = useAuth();
   const {
     register,
     handleSubmit,
-    reset,
     control,
     setError,
     formState: { errors },
-  } = useForm<UpdateUserType>({ defaultValues: EMPTY });
+  } = useForm<UpdateUserType>({
+    defaultValues: {
+      ...EMPTY,
+      name: user.name ?? '',
+      phone: user.phone ?? '',
+      email: user.email ?? '',
+      address: user.address ?? '',
+    },
+  });
 
   const { mutate: updateUser, isPending } = useUpdateUserMutation((saved) => {
     authContext?.updateUserFields(saved);
   });
 
-  useEffect(() => {
-    if (!user) return;
-    reset({
-      name: user.name ?? '',
-      phone: user.phone ?? '',
-      email: user.email ?? '',
-      address: user.address ?? '',
-      current_password: '',
-    });
-  }, [user, reset]);
-
   const watchedEmail = useWatch({ control, name: 'email' });
   const emailChanged =
-    !!user && (watchedEmail ?? '').trim().toLowerCase() !== (user.email ?? '').toLowerCase();
+    (watchedEmail ?? '').trim().toLowerCase() !== (user.email ?? '').toLowerCase();
 
   function onSubmit(input: UpdateUserType) {
     updateUser(
