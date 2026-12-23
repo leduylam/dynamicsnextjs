@@ -5,6 +5,7 @@ import { memo, useEffect } from "react";
 import { useRouter } from "next/router";
 import { useAuth } from "@contexts/auth/auth-context";
 import { ROUTES } from "@utils/routes";
+import { REDIRECT_PARAM } from "@utils/safe-redirect";
 
 // ✅ OPTIMIZE: Memoize component để tránh re-render không cần thiết
 const AccountLayout = memo<{ children: React.ReactNode }>(function AccountLayout({
@@ -15,7 +16,9 @@ const AccountLayout = memo<{ children: React.ReactNode }>(function AccountLayout
 
   // Guard trải nghiệm (BE vẫn là nơi chặn): chưa đăng nhập / vừa đăng xuất ⇒ về signin, giữ locale.
   useEffect(() => {
-    if (!loading && !user) router.replace(ROUTES.LOGIN);
+    if (loading || user) return;
+    // asPath không có tiền tố locale; router.replace tự gắn locale hiện tại cho signin.
+    router.replace({ pathname: ROUTES.LOGIN, query: { [REDIRECT_PARAM]: router.asPath } });
   }, [loading, user, router]);
 
   // Chưa rõ phiên hoặc đang chuyển hướng ⇒ không dựng khung (tránh nháy).

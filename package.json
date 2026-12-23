@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
-    "test:sanitize": "node --test scripts/sanitize.test.mjs"
+    "test:sanitize": "node --test scripts/sanitize.test.mjs",
+    "test:safe-redirect": "node --test scripts/safe-redirect.test.mjs"
   },
   "dependencies": {
     "@fontsource/open-sans": "5.1.0",
