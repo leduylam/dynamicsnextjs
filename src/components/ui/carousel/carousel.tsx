@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useState } from 'react';
 import { Swiper, type SwiperProps } from 'swiper/react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
@@ -58,8 +58,22 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
   const { locale } = useRouter();
   const { t } = useTranslation('common');
   const dir = getDirection(locale);
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  // Callback ref → state: nút mount xong mới có phần tử thật để đưa cho Swiper
+  // (đọc `ref.current` lúc render là lỗi luật refs, và lần render đầu luôn null).
+  const [prevButton, setPrevButton] = useState<HTMLButtonElement | null>(null);
+  const [nextButton, setNextButton] = useState<HTMLButtonElement | null>(null);
+  // Nút theo id ⇒ selector; nút của chính carousel ⇒ phần tử từ callback ref.
+  // Object theo useMemo để Swiper không coi là đổi tham số sau mỗi lần render.
+  const navigationParams = useMemo(
+    () =>
+      navigation
+        ? {
+            prevEl: prevActivateId.length ? `#${prevActivateId}` : prevButton,
+            nextEl: nextActivateId.length ? `#${nextActivateId}` : nextButton,
+          }
+        : {},
+    [navigation, prevActivateId, nextActivateId, prevButton, nextButton],
+  );
   const classPagination = paginationPosition ? `pagination-${paginationPosition}` : '';
 
   const nextButtonClassName = cn(
@@ -96,14 +110,7 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
         pagination={pagination}
         dir={dir}
         // key={dir}
-        navigation={
-          navigation
-            ? {
-                prevEl: prevActivateId.length ? `#${prevActivateId}` : prevRef.current!, // Assert non-null
-                nextEl: nextActivateId.length ? `#${nextActivateId}` : nextRef.current!, // Assert non-null
-              }
-            : {}
-        }
+        navigation={navigationParams}
         {...props}
       >
         {children}
@@ -119,7 +126,7 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
               {dir === 'rtl' ? <IoIosArrowForward /> : <IoIosArrowBack />}
             </button>
           ) : (
-            <button ref={prevRef} className={prevButtonClassName} aria-label={t("text-previous")}>
+            <button ref={setPrevButton} className={prevButtonClassName} aria-label={t("text-previous")}>
               {dir === 'rtl' ? <IoIosArrowForward /> : <IoIosArrowBack />}
             </button>
           )}
@@ -131,7 +138,7 @@ const Carousel: React.FunctionComponent<CarouselPropsType> = ({
               {dir === 'rtl' ? <IoIosArrowBack /> : <IoIosArrowForward />}
             </button>
           ) : (
-            <button ref={nextRef} className={nextButtonClassName} aria-label={t("text-next")}>
+            <button ref={setNextButton} className={nextButtonClassName} aria-label={t("text-next")}>
               {dir === 'rtl' ? <IoIosArrowBack /> : <IoIosArrowForward />}
             </button>
           )}
