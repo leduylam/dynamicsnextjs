@@ -58,6 +58,15 @@ const fetchProducts = async ({
 export const PRODUCT_LIST_STALE_TIME = 1000 * 60 * 5;
 
 /**
+ * Cache danh sách giữ lại sau khi hết người nghe đúng bằng thời gian "tươi": quay lại tổ hợp lọc cũ /
+ * Back từ trang chi tiết trong 5 phút thì không gọi lại `/products/list`. Trước đây `gcTime: 0`
+ * (b355770, 25/11/2025, bản vá lọc category sai khoá) xoá query ngay khi rời trang — lý do đó đã hết
+ * vì khoá dựng bởi `productListQueryKey` đã có slug + locale + audience. Quá 5 phút thì hết tươi
+ * lẫn bị dọn, nên bộ nhớ chỉ giữ các tổ hợp lọc vừa xem (mỗi tổ hợp = các trang đã tải thêm).
+ */
+export const PRODUCT_LIST_GC_TIME = PRODUCT_LIST_STALE_TIME;
+
+/**
  * MỘT nguồn dựng khoá danh sách sản phẩm, cho cả hook client lẫn các prefetch SSR
  * (search, category, collection). `canSortByPrice` = người đã đăng nhập; khách thì
  * link cũ `sort_by=low-high|high-low` coi như mặc định. `audience` = `null` cho
@@ -109,7 +118,7 @@ const useProductsQuery = (options: QueryOptionsType) => {
     // Khách: trang đầu đã hydrate từ SSR còn tươi ⇒ không tải lại. Người đã
     // đăng nhập có khoá khác (audience = id) nên không có cache hydrate, vẫn fetch.
     staleTime: PRODUCT_LIST_STALE_TIME,
-    gcTime: 0,
+    gcTime: PRODUCT_LIST_GC_TIME,
     refetchOnMount: true,
   });
 };
