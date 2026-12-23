@@ -4,8 +4,8 @@ import cn from "classnames";
 import { useTranslation } from "next-i18next";
 type CounterProps = {
 	quantity: number;
-	onDecrement: (e: any) => void;
-	onIncrement: (e: any) => void;
+	onDecrement: (e: React.MouseEvent<HTMLButtonElement>) => void;
+	onIncrement: (e: React.MouseEvent<HTMLButtonElement>) => void;
 	disableIncrement?: boolean;
 	disableDecrement?: boolean;
 	variant?: "default" | "dark";

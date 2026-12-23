@@ -14,7 +14,7 @@ const RatingDisplay: FC<Props> = ({ rating = 3.5 }) => {
     <div className="flex gap-x-[3px] mb-1 md:mb-0 md:gap-x-1.5">
       {Array.from({
         length: parseInt((rating >= highestValue ? highestValue : rating) + ''),
-      })?.map((_: any, id: number) => (
+      })?.map((_: unknown, id: number) => (
         <StarIcon key={`star-fill-icon-${id}`} />
       ))}
       {!!(
@@ -30,7 +30,7 @@ const RatingDisplay: FC<Props> = ({ rating = 3.5 }) => {
                 .toString()
                 .split('.')[1]
             )),
-      })?.map((_: any, id: number) => (
+      })?.map((_: unknown, id: number) => (
         <StarIconStroke key={`star-fill-icon-${id}`} />
       ))}
     </div>

@@ -188,7 +188,6 @@ export const SizeFilter = ({ code, title, items = [] }: SizeFilterProps) => {
                   key={bucket}
                   name={COLOR_BUCKET_KEY}
                   checked={checked}
-                  // @ts-ignore
                   indeterminate={indeterminate}
                   value={bucket}
                   label={

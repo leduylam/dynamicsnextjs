@@ -4,7 +4,13 @@ import { ROUTES } from "@utils/routes";
 import React from "react";
 
 type SearchProductProps = {
-  item: any & { highlightKeyword?: string };
+  item: {
+    highlightKeyword?: string;
+    slug?: string;
+    image?: string;
+    name?: string;
+    sku?: string;
+  };
 };
 
 const highlight = (text: string, keyword?: string) => {

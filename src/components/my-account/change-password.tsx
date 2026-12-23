@@ -38,7 +38,7 @@ const ChangePassword: React.FC = () => {
 				initial="from"
 				animate="to"
 				exit="from"
-				//@ts-ignore
+				//@ts-expect-error
 				variants={fadeInTop(0.35)}
 				className={`w-full flex  h-full lg:w-8/12 flex-col`}
 			>

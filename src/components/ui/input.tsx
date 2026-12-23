@@ -69,7 +69,6 @@ const Input = React.forwardRef<HTMLInputElement, Props>(
           name={name}
           type={type}
           ref={ref}
-          // @ts-ignore
           placeholder={placeholderKey}
           className={rootClassName + `${!disableBorderRadius && " rounded-md"}`}
           autoComplete="on"

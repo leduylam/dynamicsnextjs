@@ -22,7 +22,7 @@ export default function GregNomanApparelSizingChart() {
           <div className="flex flex-col">
             <div className="ltr:md:pl-8 rtl:md:pr-8 ">
               {gregNormanSizingChart?.map((item) => (
-                // @ts-ignore
+                // @ts-expect-error
                 <Element
                   key={item.title}
                   id={makeTitleToDOMId(item.title)}

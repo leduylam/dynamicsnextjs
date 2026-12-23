@@ -21,7 +21,7 @@ export default function PumaShoeSizingChart() {
           <div className="flex flex-col">
             <div className="pt-0 ltr:md:pl-8 rtl:md:pr-8 lg:pt-2">
               {pumaShoeSizingChart?.map((item) => (
-                // @ts-ignore
+                // @ts-expect-error
                 <Element
                   key={item.title}
                   id={makeTitleToDOMId(item.title)}

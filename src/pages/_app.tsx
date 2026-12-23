@@ -29,7 +29,7 @@ function handleExitComplete() {
   }
 }
 
-function Noop({ children }: React.PropsWithChildren<{}>) {
+function Noop({ children }: React.PropsWithChildren) {
   return <>{children}</>;
 }
 

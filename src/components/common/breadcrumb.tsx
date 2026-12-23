@@ -4,7 +4,7 @@ import useBreadcrumb from "@utils/use-breadcrumb";
 import { useTranslation } from "next-i18next";
 
 interface Props {
-  children: any;
+  children?: React.ReactNode;
 }
 
 const BreadcrumbItem: React.FC<Props> = ({ children, ...props }) => {
@@ -26,16 +26,17 @@ const BreadcrumbSeparator: React.FC<Props> = ({ children, ...props }) => {
   );
 };
 
-export const BreadcrumbItems = (props: any) => {
-  let children: any = React.Children.toArray(props.children);
-
-  children = children.map((child: string, index: number) => (
+export const BreadcrumbItems = (props: {
+  children?: React.ReactNode;
+  separator?: React.ReactNode;
+}) => {
+  const items = React.Children.toArray(props.children).map((child, index) => (
     <BreadcrumbItem key={`breadcrumb_item${index}`}>{child}</BreadcrumbItem>
   ));
 
-  const lastIndex = children.length - 1;
+  const lastIndex = items.length - 1;
 
-  children = children.reduce((acc: any, child: string, index: number) => {
+  const children = items.reduce<React.ReactNode[]>((acc, child, index) => {
     const notLast = index < lastIndex;
     if (notLast) {
       acc.push(
@@ -91,7 +92,7 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({
       </ActiveLink>
 
       {/* ✅ FIX: Render breadcrumbs một cách an toàn */}
-      {breadcrumbs && breadcrumbs.length > 0 && breadcrumbs.map((breadcrumb: any) => (
+      {breadcrumbs && breadcrumbs.length > 0 && breadcrumbs.map((breadcrumb) => (
         <ActiveLink
           href={breadcrumb.href}
           activeClassName="font-semibold text-heading"

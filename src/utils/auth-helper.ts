@@ -1,10 +1,11 @@
 import { me } from "@framework/auth/use-login";
 import { setAccessToken } from "@framework/utils/get-token";
+import type { UserData } from "@contexts/auth/auth-context";
 
 export const handleLoginSuccess = async (
   data: any,
-  authLogin: Function,
-  authorize: Function
+  authLogin: (userData: UserData) => void,
+  authorize: (user?: unknown) => void
 ) => {
   const loginData = data.data;
   const { context } = loginData;

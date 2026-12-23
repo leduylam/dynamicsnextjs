@@ -3,7 +3,7 @@ import Link from '@components/ui/link';
 interface Props {
 	href: string;
 	className?: string;
-	btnProps: React.ButtonHTMLAttributes<any>;
+	btnProps: React.ButtonHTMLAttributes<HTMLButtonElement>;
 	isAuthorized: boolean;
 }
 

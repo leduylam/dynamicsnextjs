@@ -24,10 +24,14 @@ const Card: React.FC<Props> = ({
   disableBorderRadius = false,
 }) => {
   const { name } = item;
-  const imageSize: any =
-    (imgSize === "large" && 375) ||
-    (size === "small" && 180) ||
-    (size === "medium" && 198);
+  const imageSize =
+    imgSize === "large"
+      ? 375
+      : size === "small"
+        ? 180
+        : size === "medium"
+          ? 198
+          : undefined;
   return (
     <Link
       href={href}

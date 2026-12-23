@@ -19,7 +19,7 @@ interface User {
   address: string;
   pricing_tier?: string | null;
 }
-interface UserData {
+export interface UserData {
   user: User;
   roles: any[];
   permissions: string[];

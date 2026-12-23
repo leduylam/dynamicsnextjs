@@ -7,7 +7,7 @@ export default function OrderInformation() {
   const {
     query: { id },
   } = useRouter();
-  const { data, isLoading } = useOrderQuery(id?.toString()!);
+  const { data, isLoading } = useOrderQuery(id?.toString());
   if (isLoading) return <p>Loading...</p>;
   return (
     <div className="xl:px-32 2xl:px-44 3xl:px-56 py-16 lg:py-20">

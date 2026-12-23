@@ -28,7 +28,7 @@ const NewArrivalsProductFeed = React.memo<Props>(function NewArrivalsProductFeed
   const { data, isLoading, error, refetch } = useNewArrivalProductsQuery({
     limit: 10,
     demoVariant,
-  } as any);
+  });
   
   // ✅ FIX: Refetch khi user state thay đổi từ null -> có user (sau khi login)
   useEffect(() => {

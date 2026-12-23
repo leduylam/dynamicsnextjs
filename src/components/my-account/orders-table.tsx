@@ -28,7 +28,7 @@ const OrdersTable: React.FC = () => {
         initial="from"
         animate="to"
         exit="from"
-        //@ts-ignore
+        //@ts-expect-error
         variants={fadeInTop(0.35)}
         className="w-full flex flex-col"
       >

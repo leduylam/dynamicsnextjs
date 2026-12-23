@@ -7,11 +7,11 @@ type CollapseProps = {
   i: number;
   titleKey?: string;
   title?: string;
-  content?: any;
-  contentKey?: any;
+  content?: React.ReactNode;
+  contentKey?: string;
   expanded: number;
   translatorNS: string;
-  setExpanded: any;
+  setExpanded: (value: number) => void;
   variant?: 'gray' | 'transparent';
 };
 
@@ -36,7 +36,7 @@ export const Collapse: React.FC<CollapseProps> = ({
     >
       <motion.header
         initial={false}
-        onClick={() => setExpanded(isOpen ? false : i)}
+        onClick={() => setExpanded(isOpen ? -1 : i)}
         className={cn(
           'cursor-pointer flex items-center justify-between transition-colors py-5 md:py-6',
           {

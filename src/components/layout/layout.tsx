@@ -8,7 +8,7 @@ import Search from '@components/common/search';
 
 const ERROR_PATHNAMES = new Set(['/404', '/500', '/_error']);
 
-export default function Layout({ children }: React.PropsWithChildren<{}>) {
+export default function Layout({ children }: React.PropsWithChildren) {
 	// const { acceptedCookies, onAcceptCookies } = useAcceptCookies();
 	// H30-1: canonical theo đúng URL trang (bỏ query) — bản cũ cứng về trang chủ
 	// ⇒ mọi PDP/PLP tự khai mình là bản sao của home.
