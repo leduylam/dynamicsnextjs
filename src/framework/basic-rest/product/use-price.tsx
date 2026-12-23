@@ -57,8 +57,21 @@ function calculatePromotionPrice(
     : price - discountValue;
 }
 
+/** Khuyến mãi theo chương trình (nếu BE đính kèm) — thắng `promotion_price`. */
+type PricePromotion = {
+  discount_type: "percent" | "amount";
+  discount_value: number;
+};
+
+/** Phần của Product/giỏ mà `usePrice` đọc; `product_price` null khi BE ẩn giá (xem `Product`). */
+export type PriceSource = {
+  product_price: number | null;
+  promotion_price?: number | null;
+  promotions?: PricePromotion | null;
+};
+
 export default function usePrice(
-  data: any
+  data?: PriceSource | null
 ) {
   const result: WholesalePriceResult = useMemo(() => {
     if (!data) {
@@ -66,18 +79,20 @@ export default function usePrice(
     }
 
     const { product_price, promotions, promotion_price } = data;
-    let price_sale = null;
-    let percent = null;
+    let price_sale: number | null = null;
+    let percent: number | null = null;
+    // null (BE ẩn giá) tính như 0 — đúng với phép tính cũ trên null.
+    const basePrice = product_price ?? 0;
 
     // Tính giá khuyến mãi
     if (promotions && promotions.discount_value > 0) {
       percent =
         promotions.discount_type === "percent"
           ? promotions.discount_value
-          : Math.round((promotions.discount_value / product_price) * 100);
+          : Math.round((promotions.discount_value / basePrice) * 100);
 
       price_sale = calculatePromotionPrice(
-        product_price,
+        basePrice,
         promotions.discount_type,
         promotions.discount_value
       );

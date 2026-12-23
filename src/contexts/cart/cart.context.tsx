@@ -9,7 +9,7 @@ interface CartProviderState extends State {
   // updateItemQuantity: (id: Item["id"], quantity: number) => void;
   clearCart: () => void;
   clearItemFromCart: (id: Item["id"]) => void;
-  getItemFromCart: (id: Item["id"]) => any | undefined;
+  getItemFromCart: (id: Item["id"]) => Item | undefined;
   isInCart: (id: Item["id"]) => boolean;
   // updateCartMetadata: (metadata: Metadata) => void;
 }

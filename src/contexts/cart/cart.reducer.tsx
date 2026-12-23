@@ -13,7 +13,7 @@ import {
 } from "./cart.utils";
 
 interface Metadata {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type Action =

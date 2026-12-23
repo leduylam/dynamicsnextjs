@@ -1,4 +1,5 @@
 import Link from "@components/ui/link";
+import type { Item } from "@contexts/cart/cart.utils";
 import { useTranslation } from "next-i18next";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -14,7 +15,7 @@ import { useRemoveItemFromCart } from "@framework/carts/get-remove-cart";
 import { getEffectiveCartPrice } from "@framework/carts/get-all-cart";
 
 type CartItemProps = {
-  item: any;
+  item: Item;
 };
 const CartItem: React.FC<CartItemProps> = ({ item }) => {
   const { t } = useTranslation("common");
@@ -67,7 +68,7 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
 
         <div className="flex items-end justify-between">
           <Counter
-            quantity={item.quantity}
+            quantity={item.quantity ?? 0}
             onIncrement={() => updateCart({ item, quantity: 1 })}
             onDecrement={() => {
               const current = item.quantity || 0;

@@ -36,7 +36,7 @@ function normalizeImage(raw: unknown): string {
 }
 
 /** Map item legacy (buildCartItemWithPrice) → payload admin-vgd /cart/items. */
-function toAddPayload(item: any, quantity: number): AddToCartInput {
+function toAddPayload(item: Item, quantity: number): AddToCartInput {
   const productId =
     typeof item.product_id === "number"
       ? item.product_id
@@ -72,7 +72,7 @@ function toAddPayload(item: any, quantity: number): AddToCartInput {
   };
 }
 
-async function addToCart(item: any, quantity: number) {
+async function addToCart(item: Item, quantity: number) {
   const { data } = await http.post<CartResponse>(
     API_ENDPOINTS.CART_ADD_ITEM,
     toAddPayload(item, quantity),
