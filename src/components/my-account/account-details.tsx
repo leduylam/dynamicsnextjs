@@ -1,7 +1,7 @@
 import Input from '@components/ui/input';
 import PasswordInput from '@components/ui/password-input';
 import Button from '@components/ui/button';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { fadeInTop } from '@utils/motion/fade-in-top';
 import {
@@ -27,7 +27,7 @@ const AccountDetails: React.FC = () => {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setError,
     formState: { errors },
   } = useForm<UpdateUserType>({ defaultValues: EMPTY });
@@ -47,8 +47,9 @@ const AccountDetails: React.FC = () => {
     });
   }, [user, reset]);
 
+  const watchedEmail = useWatch({ control, name: 'email' });
   const emailChanged =
-    !!user && (watch('email') ?? '').trim().toLowerCase() !== (user.email ?? '').toLowerCase();
+    !!user && (watchedEmail ?? '').trim().toLowerCase() !== (user.email ?? '').toLowerCase();
 
   function onSubmit(input: UpdateUserType) {
     updateUser(

@@ -26,7 +26,7 @@ const SignUpForm: React.FC = () => {
     const {
         register,
         handleSubmit,
-        watch,
+        getValues,
         setError,
         reset,
         formState: { errors },
@@ -144,7 +144,7 @@ const SignUpForm: React.FC = () => {
                         errorKey={errors.confirmPassword?.message}
                         {...register("confirmPassword", {
                             required: `${t('forms:password-confirm-required')}`,
-                            validate: (value) => value === watch('password') || t('forms:password-mismatch'),
+                            validate: (value) => value === getValues('password') || t('forms:password-mismatch'),
                         })}
                         className="mb-4"
                     />

@@ -1,6 +1,6 @@
 import PasswordInput from "@components/ui/password-input";
 import Button from "@components/ui/button";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { motion } from "framer-motion";
 import { fadeInTop } from "@utils/motion/fade-in-top";
 import {
@@ -19,7 +19,7 @@ const ChangePassword: React.FC = () => {
 	const {
 		register,
 		handleSubmit,
-		watch,
+		control,
 		formState: { errors },
 	} = useForm<ChangePasswordInputType>({
 		defaultValues,
@@ -27,7 +27,7 @@ const ChangePassword: React.FC = () => {
 	function onSubmit(input: ChangePasswordInputType) {
 		changePassword(input);
 	}
-	const newPassword = watch("newPassword");
+	const newPassword = useWatch({ control, name: "newPassword" });
 	return (
 		<>
 			<h2 className="text-lg md:text-xl xl:text-2xl font-bold text-heading mb-6 xl:mb-8">

@@ -138,8 +138,10 @@ const ProductSingleDetails = memo(({ slug }: { slug: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attributes, slug, orderedAttrNames, router.isReady]);
 
-  const colorways =
-    (data as { colorways?: ColorwayForAttribute[] })?.colorways ?? [];
+  const colorways = useMemo(
+    () => (data as { colorways?: ColorwayForAttribute[] })?.colorways ?? [],
+    [data],
+  );
   const colorVariationKey = Object.keys(variations || {}).find(isColorVariant);
   const activeColorValue = colorVariationKey
     ? attributes?.[colorVariationKey]

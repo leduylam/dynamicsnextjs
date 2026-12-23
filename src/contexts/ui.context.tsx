@@ -342,7 +342,31 @@ export const UIProvider: React.FC<React.PropsWithChildren> = (props) => {
       setUserAvatar,
       setModalData,
     }),
-    [state]
+    [
+      state,
+      authorize,
+      unauthorize,
+      openSidebar,
+      closeSidebar,
+      toggleSidebar,
+      closeSidebarIfPresent,
+      openCart,
+      closeCart,
+      toggleCart,
+      closeCartIfPresent,
+      openFilter,
+      closeFilter,
+      openShop,
+      closeShop,
+      openModal,
+      closeModal,
+      openSearch,
+      closeSearch,
+      setModalView,
+      setDrawerView,
+      setUserAvatar,
+      setModalData,
+    ]
   );
   return <UIContext.Provider value={value} {...props} />;
 };

@@ -24,7 +24,7 @@ const ResetPasswordForm = () => {
   const { mutate: resetPassword, isPending } = useResetPasswordMutation();
   const [error, setError] = useState<string | null>(null);
   const {
-    watch,
+    getValues,
     register,
     setValue,
     handleSubmit,
@@ -37,7 +37,7 @@ const ResetPasswordForm = () => {
       setValue("token", token as string);
       setValue("email", email as string);
     }
-  }, [router]);
+  }, [router.query, setValue]);
 
   function handleSignIn() {
     setModalView("LOGIN_VIEW");
@@ -80,7 +80,7 @@ const ResetPasswordForm = () => {
             {...register("password_confirmation", {
               required: `${t("forms:password-confirm-required")}`,
               validate: (value) =>
-                value === watch("password") || t("forms:password-not-match"),
+                value === getValues("password") || t("forms:password-not-match"),
             })}
           />
         </div>
