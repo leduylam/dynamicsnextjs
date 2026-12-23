@@ -1,4 +1,5 @@
 {
+  "login-failed": "Incorrect email or password.",
   "error-heading": "Looks like you are lost",
   "error-sub-heading": "We can't find the page you're looking for",
   "error-500-heading": "Something went wrong on our side",

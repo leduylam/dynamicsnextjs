@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import http from "@framework/utils/http";
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'next-i18next';
 import { AxiosError } from 'axios';
 import { useAuth } from '@contexts/auth/auth-context';
 import { handleLoginSuccess } from '@utils/auth-helper';
@@ -25,6 +26,7 @@ export const useLoginMutation = () => {
   const { authorize, closeModal } = useUI();
   const { login: authLogin } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useTranslation('common');
 
   return useMutation({
     mutationFn: (input: LoginInputType) => login(input),
@@ -47,7 +49,8 @@ export const useLoginMutation = () => {
     },
     onError: (data: any) => {
       if (data instanceof AxiosError && data?.response?.status === 401) {
-        toast.error(data.response.data.error, {
+        // BE trả `message` đã dịch theo Accept-Language; thiếu thì dùng chuỗi dự phòng i18n.
+        toast.error(data.response.data?.message || t('login-failed'), {
           position: "top-right",
           autoClose: 2000,
           hideProgressBar: false,

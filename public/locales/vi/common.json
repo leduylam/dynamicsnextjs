@@ -1,4 +1,5 @@
 {
+    "login-failed": "Email hoặc mật khẩu không đúng.",
     "error-heading": "Nhìn có vẻ như bạn đã bị lạc",
     "error-sub-heading": "Chúng tôi không thể tìm thấy trang bạn đang tìm kiếm",
     "error-500-heading": "Đã có lỗi xảy ra phía chúng tôi",

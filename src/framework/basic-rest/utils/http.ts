@@ -38,6 +38,27 @@ function authBaseURL(): string {
   return typeof window === "undefined" ? getBaseURL() : "";
 }
 
+/**
+ * Đường `/signin` GIỮ tiền tố locale hiện tại (`/vi/signin`). `window.location`
+ * không đi qua router của Next nên không tự gắn locale — đá cứng về `/signin`
+ * làm khách VI rơi sang bản tiếng Anh. Nguồn locale: `__NEXT_DATA__` do Next đặt
+ * (cùng nguồn với router), không dựng nguồn thứ hai.
+ */
+function signinPath(): string {
+  const data = (window as unknown as {
+    __NEXT_DATA__?: { locale?: string; defaultLocale?: string };
+  }).__NEXT_DATA__;
+  const locale = data?.locale;
+  const prefix = locale && locale !== data?.defaultLocale ? `/${locale}` : "";
+  return `${prefix}/signin`;
+}
+
+/** Endpoint đăng nhập/đăng ký/quên mật khẩu: 401 ở đây là SAI THÔNG TIN, không phải hết phiên. */
+const isCredentialEntryUrl = (url: string): boolean =>
+  [API_ENDPOINTS.LOGIN, API_ENDPOINTS.REGISTERS, API_ENDPOINTS.FORGET_PASSWORD, API_ENDPOINTS.RESET_PASSWORD].some((e) =>
+    url.includes(e),
+  );
+
 const http = axios.create({
   baseURL: getBaseURL(),
   withCredentials: true,
@@ -130,6 +151,12 @@ http.interceptors.response.use(
     const isMeEndpoint = originalRequest.url?.includes(API_ENDPOINTS.ME);
     const status = error.response?.status;
 
+    // 401 của CHÍNH request đăng nhập (sai mật khẩu): không refresh, không đá
+    // trang — trả lỗi cho form hiện thông báo.
+    if (isCredentialEntryUrl(originalRequest.url ?? "")) {
+      return Promise.reject(error);
+    }
+
     if (isLoggingOut) {
       return Promise.reject(new Error("User is logging out"));
     }
@@ -192,7 +219,7 @@ const refreshAccessToken = async () => {
   if (!hasSessionHint()) {
     clearAuthSession();
     if (typeof window !== "undefined" && !isLoggingOut) {
-      window.location.href = "/signin";
+      window.location.href = signinPath();
     }
     throw new Error("No session to refresh");
   }
@@ -245,7 +272,7 @@ const refreshAccessToken = async () => {
     if (!isLoggingOut) {
       clearAuthSession();
       if (typeof window !== "undefined") {
-        window.location.href = "/signin";
+        window.location.href = signinPath();
       }
     }
 
