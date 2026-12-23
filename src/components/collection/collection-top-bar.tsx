@@ -1,22 +1,20 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useState } from "react";
-interface ImageBanner {
-  id: number;
-  src: string;
+import type { Product } from "@framework/types";
+export interface CollectionDetail {
+  title?: string;
+  description?: string;
+  name?: string;
+  image?: string | null;
+  images?: { url: string }[] | null;
+  products?: Product[];
 }
-const CollectionTopBar = ({ data }: any) => {
-  const [imagesBanner, setImageBanner] = useState<ImageBanner[]>([])
-
-  useEffect(() => {
-    if (data && data.images) {
-      const formattedImages = data.images.map((image: { url: string }, index: number) => ({
-        id: index + 1,
-        src: image.url,
-      }));
-      setImageBanner(formattedImages)
-    }
-  }, [data])
+const CollectionTopBar = ({ data }: { data?: CollectionDetail | null }) => {
+  // Dữ liệu suy ra từ props — tính lúc render, không qua state/effect.
+  const imagesBanner = (data?.images ?? []).map((image, index) => ({
+    id: index + 1,
+    src: image.url,
+  }));
 
   return (
     <div className="min-h-screen text-gray-900">

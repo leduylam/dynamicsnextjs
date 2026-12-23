@@ -1,21 +1,14 @@
 import Container from "@components/ui/container";
 import Layout from "@components/layout/layout";
-import CollectionTopBar from "@components/collection/collection-top-bar";
+import CollectionTopBar, { CollectionDetail } from "@components/collection/collection-top-bar";
 import { GetServerSideProps } from "next";
 import { findCollecitonBySlug } from "@framework/collecttion/get-all-collection";
-import { useEffect, useState } from "react";
-import { Product } from "@framework/types";
 import ProductCard from "@components/product/product-card";
 import { isAxiosError } from "axios";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
-export default function Collections({ collection }: any) {
-  const [products, setProducts] = useState<Product[]>([])
-  useEffect(() => {
-    if (collection?.products) {
-      setProducts(collection.products);
-    }
-  }, [collection])
+export default function Collections({ collection }: { collection?: CollectionDetail | null }) {
+  const products = collection?.products ?? [];
   return (
     <div className="border-t-2 border-borderBottom">
       <Container>
