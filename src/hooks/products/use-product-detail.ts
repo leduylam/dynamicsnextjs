@@ -126,16 +126,20 @@ export function useProductDetail(
     if (Object.keys(picked).length === 0) return defaultAttributes;
     if (!parentAttributeName || picked[parentAttributeName]) return picked;
     // Chỉ có thuộc tính con (vd ?size=M, không ?color): nhóm cha vẫn phải hiện —
-    // lấy option cha đầu tiên (còn hàng trước) có biến thể khớp lựa chọn con,
-    // không có thì mặc định của sản phẩm.
+    // lấy option cha đầu tiên (theo thứ tự hiển thị) mà BIẾN THỂ cha + con đó còn hàng
+    // (cùng nguồn tồn `availableOf` với selectedStock); không màu nào còn hàng thì option cha
+    // đầu tiên có biến thể khớp (nút khoá); không khớp thì mặc định của sản phẩm.
     const parentOptions = allVariations[parentAttributeName] || [];
-    const inStock = parentOptions.filter((o: VariationOption) => (o.stock ?? 0) > 0);
-    const match = [...inStock, ...parentOptions].find((o: VariationOption) =>
+    const variantOf = (o: VariationOption) =>
       findVariantByAttributes(variants, {
         ...picked,
         [parentAttributeName]: o.value,
-      }),
-    );
+      });
+    const match =
+      parentOptions.find((o: VariationOption) => {
+        const v = variantOf(o);
+        return v != null && availableOf(v as Record<string, unknown>) > 0;
+      }) ?? parentOptions.find((o: VariationOption) => variantOf(o));
     const parentValue = match?.value ?? defaultAttributes[parentAttributeName];
     return parentValue ? { [parentAttributeName]: parentValue, ...picked } : picked;
   })();
