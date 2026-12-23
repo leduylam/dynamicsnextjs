@@ -52,5 +52,20 @@
   "label-current-password-for-email": "Current password (required to change email)",
   "current-password-required": "Enter your current password to change your email",
   "password-mismatch": "Passwords do not match",
-  "register-failed": "Registration failed. Please try again."
+  "register-failed": "Registration failed. Please try again.",
+  "label-phone-star": "Phone *",
+  "label-city-star": "City *",
+  "label-state-province-star": "State / Province *",
+  "label-country-star": "Country *",
+  "checkout-phone-required": "Phone is required",
+  "city-required": "City is required",
+  "state-province-required": "State/Province is required",
+  "country-required": "Country is required",
+  "field-city": "City",
+  "field-state-province": "State/Province",
+  "field-country": "Country",
+  "country-vn": "Vietnam",
+  "country-us": "United States",
+  "country-gb": "United Kingdom",
+  "checkout-complete-fields": "Please complete: {{fields}}"
 }

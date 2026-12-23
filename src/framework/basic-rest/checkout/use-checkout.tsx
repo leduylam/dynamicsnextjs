@@ -3,6 +3,7 @@ import http from "@framework/utils/http";
 import { useMutation } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { toast } from "react-toastify";
+import { useTranslation } from "next-i18next";
 
 // Contract khớp admin-vgd `CheckoutRequest` (POST /api/v1/checkout). Cart server-side
 // (resolve theo user/site) → KHÔNG gửi items/total/address_id. Mirror client-vgd.
@@ -24,6 +25,7 @@ async function checkout(input: CheckoutInputType) {
   return http.post(API_ENDPOINTS.CHECKOUT, input);
 }
 export const useCheckoutMutation = () => {
+  const { t } = useTranslation(["common"]);
   return useMutation({
     mutationFn: (input: CheckoutInputType) => checkout(input),
     onSuccess: (data) => {
@@ -56,8 +58,8 @@ export const useCheckoutMutation = () => {
       const message = err.response
         ? firstFieldError ??
           err.response.data?.message ??
-          `Checkout failed (HTTP ${err.response.status}). Please try again.`
-        : "Network error — please check your connection. If the problem persists, contact us to confirm whether your order went through before re-ordering.";
+          t("common:text-checkout-failed", { status: err.response.status })
+        : t("common:text-checkout-network-error");
       toast.error(message, { autoClose: 5000 });
       console.error("Checkout error response", error);
     },

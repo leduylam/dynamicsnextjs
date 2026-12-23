@@ -219,5 +219,8 @@
   "tab-kids-collection": "Kids Collection",
   "tab-flash-sale": "Flash Sale",
   "tab-best-sellers": "Best Sellers",
-  "tab-featured": "Featured"
+  "tab-featured": "Featured",
+  "text-qty": "Qty",
+  "text-checkout-failed": "Checkout failed (HTTP {{status}}). Please try again.",
+  "text-checkout-network-error": "Network error — please check your connection. If the problem persists, contact us to confirm whether your order went through before re-ordering."
 }

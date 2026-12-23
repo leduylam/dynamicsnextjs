@@ -52,5 +52,20 @@
     "label-current-password-for-email": "Mật khẩu hiện tại (bắt buộc khi đổi email)",
     "current-password-required": "Nhập mật khẩu hiện tại để đổi email",
     "password-mismatch": "Mật khẩu không khớp",
-    "register-failed": "Đăng ký thất bại, vui lòng thử lại."
+    "register-failed": "Đăng ký thất bại, vui lòng thử lại.",
+    "label-phone-star": "Điện thoại *",
+    "label-city-star": "Thành phố *",
+    "label-state-province-star": "Tỉnh / Thành phố *",
+    "label-country-star": "Quốc gia *",
+    "checkout-phone-required": "Số điện thoại là bắt buộc",
+    "city-required": "Thành phố là bắt buộc",
+    "state-province-required": "Tỉnh/Thành phố là bắt buộc",
+    "country-required": "Quốc gia là bắt buộc",
+    "field-city": "Thành phố",
+    "field-state-province": "Tỉnh/Thành phố",
+    "field-country": "Quốc gia",
+    "country-vn": "Việt Nam",
+    "country-us": "Hoa Kỳ",
+    "country-gb": "Vương quốc Anh",
+    "checkout-complete-fields": "Vui lòng điền đủ: {{fields}}"
 }

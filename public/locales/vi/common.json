@@ -219,5 +219,8 @@
     "tab-kids-collection": "Bộ sưu tập trẻ em",
     "tab-flash-sale": "Giảm giá sốc",
     "tab-best-sellers": "Sản phẩm bán chạy",
-    "tab-featured": "Nổi bật"
+    "tab-featured": "Nổi bật",
+    "text-qty": "SL",
+    "text-checkout-failed": "Đặt hàng thất bại (HTTP {{status}}). Vui lòng thử lại.",
+    "text-checkout-network-error": "Lỗi mạng — vui lòng kiểm tra kết nối. Nếu vẫn lỗi, hãy liên hệ chúng tôi để xác nhận đơn đã được tạo chưa trước khi đặt lại."
 }

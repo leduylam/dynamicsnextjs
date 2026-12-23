@@ -18,8 +18,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { ROUTES } from "@utils/routes";
 import { toast } from "react-toastify";
+import { useTranslation } from "next-i18next";
 
 const CheckoutForm: React.FC = () => {
+  const { t } = useTranslation(["common", "forms"]);
   const router = useRouter();
   const queryClient = useQueryClient();
   const { mutate: placeOrder, isPending } = useCheckoutMutation();
@@ -68,22 +70,26 @@ const CheckoutForm: React.FC = () => {
     // (đã pre-fill phần có sẵn) để user điền nốt trước khi đặt.
     const requiredFields: Array<{
       key: keyof CheckoutInputType;
-      label: string;
+      labelKey: string;
     }> = [
-      { key: "name", label: "Name" },
-      { key: "phone", label: "Phone" },
-      { key: "email", label: "Email" },
-      { key: "shippingAddressLine1", label: "Address" },
-      { key: "shippingCity", label: "City" },
-      { key: "shippingStateProvince", label: "State/Province" },
-      { key: "shippingCountry", label: "Country" },
+      { key: "name", labelKey: "forms:label-name" },
+      { key: "phone", labelKey: "common:text-phone" },
+      { key: "email", labelKey: "common:text-email" },
+      { key: "shippingAddressLine1", labelKey: "common:text-address" },
+      { key: "shippingCity", labelKey: "forms:field-city" },
+      { key: "shippingStateProvince", labelKey: "forms:field-state-province" },
+      { key: "shippingCountry", labelKey: "forms:field-country" },
     ];
     const missing = requiredFields.filter(
       (f) => !String(input[f.key] ?? "").trim(),
     );
     if (missing.length > 0) {
       setIsFormVisible(true);
-      toast.error(`Please complete: ${missing.map((f) => f.label).join(", ")}`);
+      toast.error(
+        t("forms:checkout-complete-fields", {
+          fields: missing.map((f) => t(f.labelKey)).join(", "),
+        }),
+      );
       return;
     }
 
@@ -156,7 +162,7 @@ const CheckoutForm: React.FC = () => {
   return (
     <>
       <h2 className="text-lg md:text-xl xl:text-2xl font-bold text-heading mb-6 xl:mb-8">
-        Shipping Address
+        {t("common:text-shipping-address")}
       </h2>
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -175,8 +181,8 @@ const CheckoutForm: React.FC = () => {
             <>
               <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0">
                 <Input
-                  labelKey="Name *"
-                  {...register("name", { required: "Name is required" })}
+                  labelKey={t("forms:label-name-star")}
+                  {...register("name", { required: "forms:name-required" })}
                   errorKey={errors.name?.message}
                   variant="solid"
                   className="w-full"
@@ -185,21 +191,21 @@ const CheckoutForm: React.FC = () => {
               <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0">
                 <Input
                   type="tel"
-                  labelKey="Phone *"
-                  {...register("phone", { required: "Phone is required" })}
+                  labelKey={t("forms:label-phone-star")}
+                  {...register("phone", { required: "forms:checkout-phone-required" })}
                   errorKey={errors.phone?.message}
                   variant="solid"
                   className="w-full lg:w-1/2 "
                 />
                 <Input
                   type="email"
-                  labelKey="Email *"
+                  labelKey={t("forms:label-email-star")}
                   {...register("email", {
-                    required: "Email is required",
+                    required: "forms:email-required",
                     pattern: {
                       value:
                         /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
-                      message: "Please provide valid email address",
+                      message: "forms:email-error",
                     },
                   })}
                   errorKey={errors.email?.message}
@@ -208,27 +214,27 @@ const CheckoutForm: React.FC = () => {
                 />
               </div>
               <Input
-                labelKey="Address *"
+                labelKey={t("forms:label-address")}
                 {...register("shippingAddressLine1", {
-                  required: "Address is required",
+                  required: "forms:address-required",
                 })}
                 errorKey={errors.shippingAddressLine1?.message}
                 variant="solid"
               />
               <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0">
                 <Input
-                  labelKey="City *"
+                  labelKey={t("forms:label-city-star")}
                   {...register("shippingCity", {
-                    required: "City is required",
+                    required: "forms:city-required",
                   })}
                   errorKey={errors.shippingCity?.message}
                   variant="solid"
                   className="w-full lg:w-1/2 "
                 />
                 <Input
-                  labelKey="State / Province *"
+                  labelKey={t("forms:label-state-province-star")}
                   {...register("shippingStateProvince", {
-                    required: "State/Province is required",
+                    required: "forms:state-province-required",
                   })}
                   errorKey={errors.shippingStateProvince?.message}
                   variant="solid"
@@ -237,27 +243,27 @@ const CheckoutForm: React.FC = () => {
               </div>
               <div className="w-full">
                 <label className="block text-body-dark font-semibold text-sm leading-none mb-3">
-                  Country *
+                  {t("forms:label-country-star")}
                 </label>
                 <select
                   {...register("shippingCountry", {
-                    required: "Country is required",
+                    required: "forms:country-required",
                   })}
                   className="px-4 h-12 flex items-center w-full rounded appearance-none transition duration-300 ease-in-out text-heading text-sm focus:outline-none focus:ring-0 border border-gray-300 focus:border-2 focus:border-heading"
                 >
-                  <option value="VN">Vietnam</option>
-                  <option value="US">United States</option>
-                  <option value="GB">United Kingdom</option>
+                  <option value="VN">{t("forms:country-vn")}</option>
+                  <option value="US">{t("forms:country-us")}</option>
+                  <option value="GB">{t("forms:country-gb")}</option>
                 </select>
                 {errors.shippingCountry?.message && (
                   <p className="my-2 text-xs text-red-500">
-                    {errors.shippingCountry.message}
+                    {t(errors.shippingCountry.message)}
                   </p>
                 )}
               </div>
               <div className="relative flex items-center justify-between ">
                 <CheckBox
-                  labelKey="Save this information for next time"
+                  labelKey={t("forms:label-save-information")}
                   {...register("saveAddress")}
                 />
                 {deliveryAddress && deliveryAddress.length && (
@@ -265,7 +271,7 @@ const CheckoutForm: React.FC = () => {
                     onClick={handleCancelForm}
                     className="cursor-pointer text-sm font-semibold hover:underline text-red-500"
                   >
-                    Cancel
+                    {t("forms:text-cancel")}
                   </p>
                 )}
               </div>
@@ -273,9 +279,9 @@ const CheckoutForm: React.FC = () => {
           )}
 
           <TextArea
-            labelKey="Order Notes (Optional)"
+            labelKey={t("forms:label-order-notes")}
             {...register("customerNote")}
-            placeholderKey="Notes about your order, e.g. special notes for delivery"
+            placeholderKey={t("forms:placeholder-order-notes")}
             className="relative pt-3 xl:py-6 "
           />
           <div className="flex w-full">
@@ -284,7 +290,7 @@ const CheckoutForm: React.FC = () => {
               loading={isPending}
               disabled={isPending}
             >
-              Place Order
+              {t("common:button-place-order")}
             </Button>
           </div>
         </div>
