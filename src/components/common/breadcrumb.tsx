@@ -66,6 +66,11 @@ const BREADCRUMB_KEYS: Record<string, string> = {
   orders: "breadcrumb-orders",
   "account-details": "breadcrumb-account-details",
   "change-password": "breadcrumb-change-password",
+  checkout: "breadcrumb-checkout",
+  "puma-apparel-sizing-chart": "breadcrumb-puma-apparel-sizing",
+  "puma-shoe-sizing-chart": "breadcrumb-puma-shoe-sizing",
+  "greg-norman-apparel-sizing-chart": "breadcrumb-gn-apparel-sizing",
+  "us-kids-golf-sizing-chart": "breadcrumb-us-kids-sizing",
 };
 
 type BreadcrumbProps = {
