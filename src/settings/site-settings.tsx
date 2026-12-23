@@ -1,6 +1,3 @@
-import { USFlag } from "@components/icons/USFlag";
-import { VNFlag } from "@components/icons/VNFlag";
-
 export const siteSettings = {
   name: "Dynamicsports VN",
   description: "",
@@ -18,20 +15,4 @@ export const siteSettings = {
   },
   defaultLanguage: "en",
   currencyCode: "USD",
-  site_header: {
-    languageMenu: [
-      {
-        id: "en",
-        name: "EN",
-        value: "en",
-        icon: <USFlag width="20px" height="15px" />,
-      },
-      {
-        id: "vi",
-        name: "VI",
-        value: "vi",
-        icon: <VNFlag width="20px" height="15px" />,
-      },
-    ],
-  },
 };
