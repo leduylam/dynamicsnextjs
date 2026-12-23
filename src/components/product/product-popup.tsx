@@ -13,6 +13,7 @@ import { useAuth } from "@contexts/auth/auth-context";
 import Image from "next/image";
 import { FaShare } from "react-icons/fa";
 import { useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
 import { MdContentCopy, MdCheck } from "react-icons/md";
 import { useProductDetail } from "@hooks/products/use-product-detail";
 import { useProductQuery } from "@framework/product/get-product";
@@ -31,6 +32,7 @@ const isColorVariant = (title: string) => {
 
 export default function ProductPopup() {
   const { t } = useTranslation("common");
+  const { locale, defaultLocale, push } = useRouter();
   const {
     modalData: { data: cardData },
     closeModal,
@@ -100,13 +102,15 @@ export default function ProductPopup() {
 
   function navigateToProductPage() {
     closeModal();
-    window.location.href = `${ROUTES.PRODUCT}/${data.slug}`;
+    // router.push tự giữ tiền tố locale (/vi) — window.location thì mất.
+    push(`${ROUTES.PRODUCT}/${data.slug}`);
   }
   const buildShareUrl = () => {
     if (typeof window === "undefined" || !data?.slug) {
       return "";
     }
-    return `${window.location.origin}/products/${data.slug}`;
+    const prefix = locale && locale !== defaultLocale ? `/${locale}` : "";
+    return `${window.location.origin}${prefix}${ROUTES.PRODUCT}/${data.slug}`;
   };
   const toggleShare = () => {
     const url = buildShareUrl();

@@ -6,8 +6,10 @@ import { useLoginMutation, LoginInputType } from '@framework/auth/use-login';
 import { useUI } from '@contexts/ui.context';
 import Logo from '@components/ui/logo';
 import { useState } from 'react';
+import { useTranslation } from 'next-i18next';
 
 const LoginForm: React.FC = () => {
+  const { t } = useTranslation('common');
   const { setModalView, openModal, closeModal } = useUI();
   const [_, setError] = useState<string | null>(null);
   const { mutate: login, isPending } = useLoginMutation();
@@ -39,7 +41,7 @@ const LoginForm: React.FC = () => {
           <Logo />
         </div>
         <p className="mt-2 mb-8 text-sm md:text-base text-body sm:mb-10">
-          Login with your email & password
+          {t('login-helper')}
         </p>
       </div>
       <form
@@ -49,24 +51,24 @@ const LoginForm: React.FC = () => {
       >
         <div className="flex flex-col space-y-3.5">
           <Input
-            labelKey="Email"
+            labelKey={t('forms:label-email')}
             type="email"
             variant="solid"
             {...register('email', {
-              required: `Email is required`,
+              required: 'forms:email-required',
               pattern: {
                 value:
                   /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
-                message: 'Please provide valid email address',
+                message: 'forms:email-error',
               },
             })}
             errorKey={errors.email?.message}
           />
           <PasswordInput
-            labelKey="Password"
+            labelKey={t('forms:label-password')}
             errorKey={errors.password?.message}
             {...register('password', {
-              required: `Password is required`,
+              required: 'forms:password-required',
             })}
           />
           <div className="flex items-center justify-center">
@@ -84,7 +86,7 @@ const LoginForm: React.FC = () => {
                 htmlFor="remember"
                 className="flex-shrink-0 text-sm cursor-pointer text-heading ltr:pl-3 rtl:pr-3"
               >
-                Remember me
+                {t('forms:label-remember-me')}
               </label>
             </div>
             <div className="flex ltr:ml-auto rtl:mr-auto">
@@ -93,7 +95,7 @@ const LoginForm: React.FC = () => {
                 onClick={handleForgetPassword}
                 className="text-sm underline ltr:text-right rtl:text-left text-heading ltr:pl-3 rtl:pr-3 hover:no-underline focus:outline-none"
               >
-                Forgot password?
+                {t('text-forgot-password')}
               </button>
             </div>
           </div>
@@ -104,7 +106,7 @@ const LoginForm: React.FC = () => {
               disabled={isPending}
               className="h-11 md:h-12 w-full mt-1.5"
             >
-              Login
+              {t('text-login')}
             </Button>
           </div>
         </div>
