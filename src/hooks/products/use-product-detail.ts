@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useCartMutation } from "@framework/carts/use-cart";
 import { useAuth } from "@contexts/auth/auth-context";
 import { getImageUrl } from "@utils/get-image-url";
@@ -20,6 +20,9 @@ import {
   ProductVariant,
   VariationOption,
 } from "@/types/product-detail";
+
+/** Mảng rỗng ổn định — `|| []` tạo mảng mới mỗi render làm useMemo tính lại. */
+const NO_VARIANTS: ProductVariant[] = [];
 
 /** Tồn CÓ THỂ ĐẶT của 1 dòng: ưu tiên available_stock, fallback stock. */
 function availableOf(x: Record<string, unknown> | null | undefined): number {
@@ -55,11 +58,9 @@ export function useProductDetail(
   };
 
   const productWithVariants = product as ProductWithVariants | null | undefined;
-  const variants = productWithVariants?.variants || [];
+  const variants = productWithVariants?.variants ?? NO_VARIANTS;
   const productId =
     productWithVariants?.id || productWithVariants?.uuid || null;
-
-  const [attributes, setAttributes] = useState<Record<string, string>>({});
 
   const productVariantOptions =
     (
@@ -77,45 +78,54 @@ export function useProductDetail(
   const parentAttributeName = allAttrNames.length > 0 ? allAttrNames[0] : null;
   const childAttributeNames = allAttrNames.slice(1);
 
-  // Reset khi đổi product
-  useEffect(() => {
-    setAttributes({});
-  }, [productId]);
-
-  // Auto-select từ ?color=xxx&size=xxx hoặc chọn option đầu khi mount
-  useEffect(() => {
-    if (variants.length === 0 || !parentAttributeName) return;
-
-    if (initialQueryParams && Object.keys(initialQueryParams).length > 0) {
-      const newAttributes: Record<string, string> = {};
-      for (const attrName of allAttrNames) {
-        const paramKey = attrName.toLowerCase().trim();
-        const raw = initialQueryParams[paramKey];
-        const paramValue = Array.isArray(raw) ? raw[0] : raw;
-        if (paramValue == null || String(paramValue).trim() === "") continue;
-        const opts = allVariations[attrName] || [];
-        const normalized = String(paramValue).trim().toLowerCase();
-        const opt = opts.find(
-          (o) => String(o.value).trim().toLowerCase() === normalized,
-        );
-        if (opt) newAttributes[attrName] = opt.value;
-      }
-      if (Object.keys(newAttributes).length > 0) {
-        setAttributes(newAttributes);
-        return;
-      }
+  // Lựa chọn thuộc tính = MỘT nguồn, suy lúc render (không effect):
+  //   `picked` = khách đã bấm hoặc URL ?color=…&size=… hợp lệ → rỗng thì mặc định của CHÍNH
+  //   sản phẩm đang xem (option đầu còn hàng).
+  // Đổi sản phẩm ⇒ `picked` về rỗng nên biến thể/số lượng không dính sản phẩm trước.
+  const queryAttributes: Record<string, string> | null = (() => {
+    if (variants.length === 0 || !parentAttributeName) return null;
+    if (!initialQueryParams || Object.keys(initialQueryParams).length === 0) {
+      return null;
     }
+    const fromQuery: Record<string, string> = {};
+    for (const attrName of allAttrNames) {
+      const raw = initialQueryParams[attrName.toLowerCase().trim()];
+      const paramValue = Array.isArray(raw) ? raw[0] : raw;
+      if (paramValue == null || String(paramValue).trim() === "") continue;
+      const normalized = String(paramValue).trim().toLowerCase();
+      const opt = (allVariations[attrName] || []).find(
+        (o) => String(o.value).trim().toLowerCase() === normalized,
+      );
+      if (opt) fromQuery[attrName] = opt.value;
+    }
+    return Object.keys(fromQuery).length > 0 ? fromQuery : null;
+  })();
+  const queryKey = queryAttributes ? JSON.stringify(queryAttributes) : "";
 
-    if (Object.keys(attributes).length > 0) return;
+  const [selection, setSelection] = useState<{
+    productId: typeof productId;
+    queryKey: string;
+    picked: Record<string, string>;
+  }>({ productId, queryKey, picked: queryAttributes ?? {} });
+  if (selection.productId !== productId || selection.queryKey !== queryKey) {
+    // Đổi sản phẩm: bỏ lựa chọn cũ. URL đổi sang ?color/size hợp lệ (back/forward,
+    // link ngoài): URL thắng. URL không còn tham số hợp lệ: giữ lựa chọn đang có.
+    const keep = selection.productId === productId ? selection.picked : {};
+    setSelection({ productId, queryKey, picked: queryAttributes ?? keep });
+  }
+
+  const defaultAttributes: Record<string, string> = (() => {
+    if (variants.length === 0 || !parentAttributeName) return {};
     const parentOptions = allVariations[parentAttributeName] || [];
     const firstAvailableOption =
       parentOptions.find((opt: VariationOption) => (opt.stock ?? 0) > 0) ||
       parentOptions[0];
-    if (firstAvailableOption) {
-      setAttributes({ [parentAttributeName]: firstAvailableOption.value });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variants.length, parentAttributeName, productId, initialQueryParams]);
+    return firstAvailableOption
+      ? { [parentAttributeName]: firstAvailableOption.value }
+      : {};
+  })();
+  const attributes =
+    Object.keys(selection.picked).length > 0 ? selection.picked : defaultAttributes;
 
   // Filter child variants theo parent đã chọn
   const variations = useMemo(
@@ -152,42 +162,33 @@ export function useProductDetail(
       : true;
 
   function handleAttribute(attribute: { name: string; value: string }) {
-    setAttributes((prev) => {
-      const selectedAttrKey = attribute.name;
-      const selectedAttrValue = attribute.value;
+    const selectedAttrKey = attribute.name;
+    const selectedAttrValue = attribute.value;
 
-      if (!selectedAttrKey || !parentAttributeName) return prev;
+    if (!selectedAttrKey || !parentAttributeName) return;
 
-      const isParentAttribute = selectedAttrKey === parentAttributeName;
+    const pick = (picked: Record<string, string>) =>
+      setSelection((prev) => ({ ...prev, picked }));
 
-      if (isParentAttribute) {
-        const parentOption = allVariations[parentAttributeName]?.find(
-          (opt: VariationOption) => opt.value === selectedAttrValue,
-        );
-        if (parentOption && (parentOption.stock ?? 0) <= 0) {
-          return prev;
-        }
-
-        return { [selectedAttrKey]: selectedAttrValue };
-      }
-
-      const parentValue = prev[parentAttributeName];
-      if (!parentValue) {
-        return prev;
-      }
-
-      const childOption = variations[selectedAttrKey]?.find(
+    if (selectedAttrKey === parentAttributeName) {
+      const parentOption = allVariations[parentAttributeName]?.find(
         (opt: VariationOption) => opt.value === selectedAttrValue,
       );
-      if (childOption && (childOption.stock ?? 0) <= 0) {
-        return prev;
-      }
+      if (parentOption && (parentOption.stock ?? 0) <= 0) return;
 
-      return {
-        ...prev,
-        [selectedAttrKey]: selectedAttrValue,
-      };
-    });
+      // Đổi thuộc tính cha ⇒ các thuộc tính con bỏ, về mặc định hợp lệ.
+      pick({ [selectedAttrKey]: selectedAttrValue });
+      return;
+    }
+
+    if (!attributes[parentAttributeName]) return;
+
+    const childOption = variations[selectedAttrKey]?.find(
+      (opt: VariationOption) => opt.value === selectedAttrValue,
+    );
+    if (childOption && (childOption.stock ?? 0) <= 0) return;
+
+    pick({ ...attributes, [selectedAttrKey]: selectedAttrValue });
   }
 
   // Tồn CÓ THỂ ĐẶT của lựa chọn hiện tại (variant đã chọn, fallback product)
