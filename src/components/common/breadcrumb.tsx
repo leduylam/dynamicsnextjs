@@ -61,6 +61,10 @@ const BREADCRUMB_KEYS: Record<string, string> = {
   products: "breadcrumb-products",
   search: "breadcrumb-search",
   collections: "breadcrumb-collection",
+  "my-account": "breadcrumb-my-account",
+  orders: "breadcrumb-orders",
+  "account-details": "breadcrumb-account-details",
+  "change-password": "breadcrumb-change-password",
 };
 
 type BreadcrumbProps = {
