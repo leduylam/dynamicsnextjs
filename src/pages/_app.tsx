@@ -21,6 +21,7 @@ import "@styles/tailwind.css";
 import "@styles/rc-drawer.css";
 import "@framework/utils/http";
 import { getDirection } from "@utils/get-direction";
+import { installStaleChunkReload } from "@utils/reload-on-stale-chunk";
 import { appWithTranslation } from "next-i18next";
 
 function handleExitComplete() {
@@ -44,6 +45,7 @@ const CustomApp = ({ Component, pageProps }: AppProps) => {
   useEffect(() => {
     document.documentElement.dir = dir;
   }, [dir]);
+  useEffect(() => installStaleChunkReload(), []);
   const Layout =
     (Component as typeof Component & { Layout?: PageLayout }).Layout || Noop;
   return (

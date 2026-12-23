@@ -7,6 +7,11 @@ import { i18n } from "./next-i18next.config";
 // vụ một `sw.js` kill-switch gọi `self.registration.unregister()`.
 const nextConfig = {
   i18n,
+  // Chống lệch bản sau deploy: script deploy truyền NEXT_DEPLOYMENT_ID=<hash commit> lúc build.
+  // Có giá trị ⇒ URL asset thêm `?dpl=<id>`, request điều hướng kèm `x-deployment-id`, lệch bản
+  // ⇒ Next tải lại cả trang. Thiếu (dev / build local) ⇒ undefined, chạy như cũ.
+  // Chunk nạp động 404 thì do src/utils/reload-on-stale-chunk.ts (gắn ở _app).
+  deploymentId: process.env.NEXT_DEPLOYMENT_ID || undefined,
   typescript: {
     ignoreBuildErrors: true,
   },
