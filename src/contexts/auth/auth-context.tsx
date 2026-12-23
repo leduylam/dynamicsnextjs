@@ -37,7 +37,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 interface AuthProviderProps {
   children: ReactNode;
-  initialData?: UserData;
+  initialData?: UserData | null;
 }
 
 const toSlug = (v: unknown): string =>

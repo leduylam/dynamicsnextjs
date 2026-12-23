@@ -33,12 +33,10 @@ const isColorVariant = (title: string) => {
 export default function ProductPopup() {
   const { t } = useTranslation("common");
   const { locale, defaultLocale, push } = useRouter();
-  const {
-    modalData: { data: cardData },
-    closeModal,
-    openCart,
-    isAuthorized,
-  } = useUI();
+  const { modalData, closeModal, openCart, isAuthorized } = useUI();
+  // ProductCard luôn setModalData trước khi mở PRODUCT_VIEW ⇒ modalData khác null lúc popup render
+  // (như bản cũ destructure thẳng). Ép kiểu một chỗ thay vì rải `?.` khắp component.
+  const cardData = (modalData as NonNullable<typeof modalData>).data;
   // Card data (list) chỉ có light variants (KHÔNG có variant_attribute_values)
   // → không build được variant option/tồn, SKU/ảnh lấy nhầm variant. Fetch full
   // product theo slug giống trang single để popup có đủ variants + tồn + ảnh +

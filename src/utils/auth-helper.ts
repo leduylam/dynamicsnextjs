@@ -1,9 +1,10 @@
 import { me } from "@framework/auth/use-login";
 import { setAccessToken } from "@framework/utils/get-token";
 import type { UserData } from "@contexts/auth/auth-context";
+import type { LoginResult } from "@framework/types";
 
 export const handleLoginSuccess = async (
-  data: any,
+  data: { data: LoginResult },
   authLogin: (userData: UserData) => void,
   authorize: (user?: unknown) => void
 ) => {
@@ -23,7 +24,11 @@ export const handleLoginSuccess = async (
   }
 
   if (loginData.user && loginData.roles) {
-    authLogin(loginData);
+    authLogin({
+      user: loginData.user,
+      roles: loginData.roles,
+      permissions: loginData.permissions ?? [],
+    });
     authorize(loginData.user);
   } else {
     const user = await me();

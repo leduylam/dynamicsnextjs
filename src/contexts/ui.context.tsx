@@ -1,6 +1,10 @@
 import React, { useEffect } from "react";
 import { CartProvider } from "./cart/cart.context";
-import { AuthProvider, useAuth } from "./auth/auth-context";
+import { AuthProvider, useAuth, type UserData } from "./auth/auth-context";
+import type { Product } from "@framework/types";
+
+/** Dữ liệu modal xem nhanh sản phẩm (`ProductCard` đặt, `ProductPopup` đọc). */
+export type ProductModalData = { data: Product } | null;
 
 export interface State {
   isAuthorized: boolean;
@@ -11,9 +15,36 @@ export interface State {
   displayCart: boolean;
   displaySearch: boolean;
   modalView: string;
-  modalData: any;
+  modalData: ProductModalData;
   drawerView: string | null;
   toastText: string;
+  userAvatar?: string;
+}
+
+/** Giá trị `useUI()`: state + các hàm điều khiển do `UIProvider` dựng. */
+export interface UIContextValue extends State {
+  authorize: () => void;
+  unauthorize: () => void;
+  openSidebar: () => void;
+  closeSidebar: () => void;
+  toggleSidebar: () => void;
+  closeSidebarIfPresent: () => void;
+  openCart: () => void;
+  closeCart: () => void;
+  toggleCart: () => void;
+  closeCartIfPresent: () => void;
+  openFilter: () => void;
+  closeFilter: () => void;
+  openShop: () => void;
+  closeShop: () => void;
+  openModal: () => void;
+  closeModal: () => void;
+  openSearch: () => void;
+  closeSearch: () => void;
+  setModalView: (view: MODAL_VIEWS) => void;
+  setDrawerView: (view: DRAWER_VIEWS) => void;
+  setUserAvatar: (value: string) => void;
+  setModalData: (data: ProductModalData) => void;
 }
 
 const initialState = {
@@ -87,7 +118,7 @@ type Action =
   }
   | {
     type: "SET_MODAL_DATA";
-    data: any;
+    data: ProductModalData;
   }
   | {
     type: "SET_USER_AVATAR";
@@ -102,7 +133,8 @@ type MODAL_VIEWS =
 type DRAWER_VIEWS = "CART_SIDEBAR" | "MOBILE_MENU";
 type ToastText = string;
 
-export const UIContext = React.createContext<State | any>(initialState);
+// Mặc định chỉ có state (không hàm): dùng ngoài UIProvider vẫn như cũ — hàm điều khiển là undefined.
+export const UIContext = React.createContext<UIContextValue>(initialState as UIContextValue);
 
 UIContext.displayName = "UIContext";
 
@@ -267,7 +299,7 @@ export const UIProvider: React.FC<React.PropsWithChildren> = (props) => {
     dispatch({ type: "SET_MODAL_VIEW", view }), []);
   const setDrawerView = React.useCallback((view: DRAWER_VIEWS) =>
     dispatch({ type: "SET_DRAWER_VIEW", view }), []);
-  const setModalData = React.useCallback((data: any) =>
+  const setModalData = React.useCallback((data: ProductModalData) =>
     dispatch({ type: "SET_MODAL_DATA", data }), []);
 
   useEffect(() => {
@@ -317,7 +349,7 @@ export const useUI = () => {
 
 interface ManagedUIContextProps {
   children: React.ReactNode;
-  initialAuthData?: any;
+  initialAuthData?: UserData | null;
 }
 
 export const ManagedUIContext = ({ children, initialAuthData }: ManagedUIContextProps) => (
