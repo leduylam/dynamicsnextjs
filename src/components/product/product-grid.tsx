@@ -102,7 +102,7 @@ export const ProductGrid: FC<ProductGridProps> = React.memo(
         <div
           className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-x-3 lg:gap-x-5 xl:gap-x-7 gap-y-3 xl:gap-y-5 2xl:gap-y-8 ${className}`}
         >
-          {isFetching && (
+          {isFetchingNextPage && (
             <ProductFeedLoader limit={4} uniqueKey="search-product" />
           )}
         </div>

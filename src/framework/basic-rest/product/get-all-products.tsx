@@ -54,17 +54,36 @@ const fetchProducts = async ({
   return adaptProductList(data);
 };
 
-/** Dữ liệu trang đầu SSR prefetch coi là tươi ngần này — cùng giá trị ở prefetch và hook để hydrate không bị tải lại. */
-export const PRODUCT_LIST_STALE_TIME = 1000 * 60 * 5;
+/**
+ * Dữ liệu danh sách coi là tươi ngần này — cùng giá trị ở prefetch SSR và hook để hydrate không bị
+ * tải lại. 45 giây: đủ để qua lại giữa các tổ hợp lọc / Back không bắn request thừa, nhưng tồn + giá
+ * trên thẻ không cũ quá nửa phút khi khách quay lại (trước đây 5 phút, việc #3275). Quá ngưỡng thì
+ * hiện NGAY bản cache và làm mới ngầm (stale-while-revalidate), không gọi polling.
+ */
+export const PRODUCT_LIST_STALE_TIME = 1000 * 45;
 
 /**
- * Cache danh sách giữ lại sau khi hết người nghe đúng bằng thời gian "tươi": quay lại tổ hợp lọc cũ /
- * Back từ trang chi tiết trong 5 phút thì không gọi lại `/products/list`. Trước đây `gcTime: 0`
+ * Cache danh sách giữ lại 5 phút sau khi hết người nghe: quay lại tổ hợp lọc cũ / Back từ trang chi
+ * tiết thì hiện ngay bản cache (không nháy lưới, giữ các trang đã tải thêm). Trước đây `gcTime: 0`
  * (b355770, 25/11/2025, bản vá lọc category sai khoá) xoá query ngay khi rời trang — lý do đó đã hết
- * vì khoá dựng bởi `productListQueryKey` đã có slug + locale + audience. Quá 5 phút thì hết tươi
- * lẫn bị dọn, nên bộ nhớ chỉ giữ các tổ hợp lọc vừa xem (mỗi tổ hợp = các trang đã tải thêm).
+ * vì khoá dựng bởi `productListQueryKey` đã có slug + locale + audience. Tách khỏi staleTime: cache
+ * cũ vẫn dùng để hiện tạm, còn độ tươi do `PRODUCT_LIST_STALE_TIME` quyết.
  */
-export const PRODUCT_LIST_GC_TIME = PRODUCT_LIST_STALE_TIME;
+export const PRODUCT_LIST_GC_TIME = 1000 * 60 * 5;
+
+/**
+ * Làm mới ngầm một infinite query = gọi lại TỪNG trang đã tải. Trần: chỉ làm mới khi cache ≤ 5 trang
+ * (tối đa 5 request mỗi lần quay lại / lấy lại focus); sâu hơn thì coi như tươi tới hết gcTime để không
+ * bắn chuỗi request dài — khách cuộn sâu như vậy hiếm, chốt chặn tồn/giá thật vẫn ở BE (giỏ + checkout).
+ */
+export const PRODUCT_LIST_MAX_REFRESH_PAGES = 5;
+
+const productListStaleTime = (query: {
+  state: { data?: { pages?: unknown[] } };
+}) =>
+  (query.state.data?.pages?.length ?? 0) > PRODUCT_LIST_MAX_REFRESH_PAGES
+    ? PRODUCT_LIST_GC_TIME
+    : PRODUCT_LIST_STALE_TIME;
 
 /**
  * MỘT nguồn dựng khoá danh sách sản phẩm, cho cả hook client lẫn các prefetch SSR
@@ -117,7 +136,8 @@ const useProductsQuery = (options: QueryOptionsType) => {
     },
     // Khách: trang đầu đã hydrate từ SSR còn tươi ⇒ không tải lại. Người đã
     // đăng nhập có khoá khác (audience = id) nên không có cache hydrate, vẫn fetch.
-    staleTime: PRODUCT_LIST_STALE_TIME,
+    // Quá ngưỡng ⇒ mount lại / lấy lại focus làm mới ngầm (có trần số trang).
+    staleTime: productListStaleTime,
     gcTime: PRODUCT_LIST_GC_TIME,
     refetchOnMount: true,
   });
