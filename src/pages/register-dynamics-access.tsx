@@ -5,15 +5,12 @@ import SignUpForm from '@components/auth/sign-up-form';
 import { GetServerSideProps } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useUI } from '@contexts/ui.context';
-import { useEffect, useState } from 'react';
+import { useMounted } from '@utils/use-mounted';
 import { useTranslation } from 'next-i18next';
 export default function RegisterDynamic() {
     const { t } = useTranslation("common");
     const { isAuthorized } = useUI();
-    const [hasMounted, setHasMounted] = useState(false);
-    useEffect(() => {
-        setHasMounted(true);
-    }, []);
+    const hasMounted = useMounted();
 
     if (!hasMounted) return null;
     return (

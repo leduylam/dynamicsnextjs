@@ -60,9 +60,6 @@ export function useProductDetail(
     productWithVariants?.id || productWithVariants?.uuid || null;
 
   const [attributes, setAttributes] = useState<Record<string, string>>({});
-  const [selectedParentVariant, setSelectedParentVariant] = useState<
-    string | null
-  >(null);
 
   const productVariantOptions =
     (
@@ -83,7 +80,6 @@ export function useProductDetail(
   // Reset khi đổi product
   useEffect(() => {
     setAttributes({});
-    setSelectedParentVariant(null);
   }, [productId]);
 
   // Auto-select từ ?color=xxx&size=xxx hoặc chọn option đầu khi mount
@@ -106,8 +102,6 @@ export function useProductDetail(
       }
       if (Object.keys(newAttributes).length > 0) {
         setAttributes(newAttributes);
-        const pv = newAttributes[parentAttributeName];
-        if (pv) setSelectedParentVariant(pv);
         return;
       }
     }
@@ -119,7 +113,6 @@ export function useProductDetail(
       parentOptions[0];
     if (firstAvailableOption) {
       setAttributes({ [parentAttributeName]: firstAvailableOption.value });
-      setSelectedParentVariant(firstAvailableOption.value);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [variants.length, parentAttributeName, productId, initialQueryParams]);
@@ -143,11 +136,10 @@ export function useProductDetail(
     ) as ProductVariant | null;
   }, [variants, attributes]);
 
-  useEffect(() => {
-    if (parentAttributeName) {
-      setSelectedParentVariant(attributes[parentAttributeName] || null);
-    }
-  }, [attributes, parentAttributeName]);
+  // Giá trị của thuộc tính cha đang chọn — suy thẳng từ attributes, không giữ state riêng.
+  const selectedParentVariant = parentAttributeName
+    ? attributes[parentAttributeName] || null
+    : null;
 
   // Đã chọn đủ attribute bắt buộc chưa
   const variationKeys = Object.keys(variations);
@@ -176,7 +168,6 @@ export function useProductDetail(
           return prev;
         }
 
-        setSelectedParentVariant(selectedAttrValue);
         return { [selectedAttrKey]: selectedAttrValue };
       }
 
@@ -216,9 +207,11 @@ export function useProductDetail(
     selectedStock != null && selectedStock > 0 ? selectedStock : undefined;
 
   // Reset quantity về min khi đổi lựa chọn
-  useEffect(() => {
+  const [quantityFor, setQuantityFor] = useState(selectedVariant);
+  if (quantityFor !== selectedVariant) {
+    setQuantityFor(selectedVariant);
     setQuantity(qtyMin);
-  }, [selectedVariant, qtyMin]);
+  }
 
   const isColorVariant = (title: string) => {
     const t = title.toLowerCase();

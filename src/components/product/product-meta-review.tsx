@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useMounted } from "@utils/use-mounted";
 import { Collapse } from "@components/common/accordion";
 
 interface Props {
-  data: any;
+  /** Product — `spec` đọc động (string JSON / mảng / object), nên không ép kiểu cứng. */
+  data?: object | null;
 }
 
-const normalizeSpec = (specValue: unknown): any[] => {
+const normalizeSpec = (specValue: unknown): unknown[] => {
   if (!specValue) {
     return [];
   }
@@ -45,29 +47,26 @@ const normalizeSpec = (specValue: unknown): any[] => {
 
 const ProductMetaReview: React.FC<Props> = ({ data }) => {
   // ✅ FIX: Hydration - Initialize với empty array để đảm bảo server và client giống nhau
-  const [metas, setMetas] = useState<any[]>([]);
   const [expanded, setExpanded] = useState<number>(0);
 
-  // ✅ FIX: Hydration - Chỉ process sau khi mount
-  useEffect(() => {
-    const specs = normalizeSpec(data?.spec);
-    setMetas([
-      {
-        id: 1,
-        title: "SPECS",
-        content: specs,
-      },
-    ]);
-  }, [data]);
+  // ✅ FIX: Hydration - Chỉ process sau khi mount (SSR + hydrate đầu tiên = rỗng)
+  const mounted = useMounted();
+  const metas = useMemo(
+    () =>
+      mounted
+        ? [{ id: 1, title: "SPECS", content: normalizeSpec((data as { spec?: unknown } | null | undefined)?.spec) }]
+        : [],
+    [mounted, data],
+  );
 
-  const renderContent = (content: any[]) => {
+  const renderContent = (content: unknown[]) => {
     if (!content || content.length === 0) {
       return <p className="text-sm text-gray-500">No specifications available.</p>;
     }
 
     return (
       <ul className="list-disc ml-6">
-        {content.map((item: any, index: number) => {
+        {content.map((item, index) => {
           if (item === null || item === undefined) {
             return null;
           }
@@ -77,10 +76,9 @@ const ProductMetaReview: React.FC<Props> = ({ data }) => {
           }
 
           if (typeof item === "object") {
-            const value =
-              Object.prototype.hasOwnProperty.call(item, "spectValue")
-                ? item.spectValue
-                : Object.values(item).join(" ");
+            const value = Object.prototype.hasOwnProperty.call(item, "spectValue")
+              ? String((item as { spectValue: unknown }).spectValue)
+              : Object.values(item).join(" ");
             return <li key={index}>{value}</li>;
           }
 
@@ -92,19 +90,13 @@ const ProductMetaReview: React.FC<Props> = ({ data }) => {
 
   return (
     <>
-      {metas.map((item: any, index: any) => (
+      {metas.map((item, index) => (
         <Collapse
           i={index}
           key={item.title}
           title={item.title}
           translatorNS="review"
-          content={
-            metas.length === item.id ? (
-              <>{renderContent(item.content)}</>
-            ) : (
-              item.content
-            )
-          }
+          content={renderContent(item.content)}
           expanded={expanded}
           setExpanded={setExpanded}
           variant="transparent"

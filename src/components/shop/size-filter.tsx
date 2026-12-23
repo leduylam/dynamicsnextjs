@@ -2,7 +2,7 @@ import { CheckBox } from "@components/ui/checkbox";
 import { buildColorBuckets, buildSizeBuckets } from "@utils/color-bucket";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import BucketList from "./bucket-list";
 
 interface Item {
@@ -79,10 +79,12 @@ export const SizeFilter = ({ code, title, items = [] }: SizeFilterProps) => {
   const selectedFilters = useMemo(() => parseFiltersFromQuery(query), [query]);
   const [formState, setFormState] = useState<Record<string, string[]>>({});
 
-  useEffect(() => {
-    if (!isReady) return;
+  // Đồng bộ từ URL khi router sẵn sàng / query đổi (điều chỉnh state lúc render, không effect).
+  const [syncedFilters, setSyncedFilters] = useState<typeof selectedFilters | null>(null);
+  if (isReady && syncedFilters !== selectedFilters) {
+    setSyncedFilters(selectedFilters);
     setFormState(selectedFilters);
-  }, [isReady, selectedFilters]);
+  }
 
   // —— BUCKET CHO COLOR —— (FE chỉ gửi bucket)
   const colorBuckets = useMemo(() => {

@@ -4,7 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { ManagedUIContext } from "@contexts/ui.context";
 import ManagedModal from "@components/common/modal/managed-modal";
 import ManagedDrawer from "@components/common/drawer/managed-drawer";
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { QueryClient, QueryClientProvider, HydrationBoundary } from "@tanstack/react-query";
 import { ToastContainer } from "react-toastify";
 import { DefaultSeo } from "@components/common/default-seo";
@@ -29,21 +29,23 @@ function handleExitComplete() {
   }
 }
 
+type PageLayout = React.ComponentType<
+  React.PropsWithChildren<{ pageProps?: unknown }>
+>;
+
 function Noop({ children }: React.PropsWithChildren) {
   return <>{children}</>;
 }
 
 const CustomApp = ({ Component, pageProps }: AppProps) => {
-  const queryClientRef = useRef<QueryClient | null>(null);
-  if (!queryClientRef.current) {
-    queryClientRef.current = new QueryClient();
-  }
+  const [queryClient] = useState(() => new QueryClient());
   const router = useRouter();
   const dir = getDirection(router.locale);
   useEffect(() => {
     document.documentElement.dir = dir;
   }, [dir]);
-  const Layout = (Component as any).Layout || Noop;
+  const Layout =
+    (Component as typeof Component & { Layout?: PageLayout }).Layout || Noop;
   const authData = useMemo(() => {
     try {
       if (pageProps.__headers?.["x-auth-data"]) {
@@ -56,7 +58,7 @@ const CustomApp = ({ Component, pageProps }: AppProps) => {
   }, [pageProps.__headers]);
   return (
     <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
-      <QueryClientProvider client={queryClientRef.current}>
+      <QueryClientProvider client={queryClient}>
         <HydrationBoundary state={pageProps.dehydratedState}>
           <ManagedUIContext initialAuthData={authData}>
             <Layout pageProps={pageProps}>

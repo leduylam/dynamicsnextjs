@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
+import { useMounted } from "@utils/use-mounted";
 import { useRouter } from "next/router";
 
 export function convertBreadcrumbTitle(value: string) {
@@ -21,29 +22,20 @@ type CategoryInfo = {
 
 export default function useBreadcrumb(currentCategory?: CategoryInfo | null) {
   const router = useRouter();
-  // ✅ FIX: Hydration - Initialize với empty array thay vì null để đảm bảo consistent render
-  const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[] | null>(null);
-
-  useEffect(() => {
-    // ✅ FIX: Chỉ chạy khi router ready để tránh mismatch
-    if (!router.isReady || !router?.asPath) {
-      setBreadcrumbs(null);
-      return;
-    }
+  // Hydration: SSR + render hydrate đầu tiên trả null (useMounted = false), sau mount
+  // mới dựng từ asPath — không cần effect + state.
+  const mounted = useMounted();
+  const breadcrumbs = useMemo<Breadcrumb[] | null>(() => {
+    if (!mounted || !router.isReady || !router?.asPath) return null;
 
     const linkPath = router.asPath.split("/");
     linkPath.shift();
 
-    const pathArray = linkPath.map((segment, index) => {
-      const pathSplit = segment.split("?")[0];
-      return {
-        breadcrumb: pathSplit,
-        href: "/" + linkPath.slice(0, index + 1).join("/"),
-      };
-    });
-
-    setBreadcrumbs(pathArray);
-  }, [router.isReady, router.asPath]);
+    return linkPath.map((segment, index) => ({
+      breadcrumb: segment.split("?")[0],
+      href: "/" + linkPath.slice(0, index + 1).join("/"),
+    }));
+  }, [mounted, router.isReady, router.asPath]);
 
   return useMemo(() => {
     if (!breadcrumbs) return breadcrumbs;

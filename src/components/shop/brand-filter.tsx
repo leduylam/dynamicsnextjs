@@ -19,10 +19,12 @@ export const BrandFilter = ({ slug }: { slug?: string }) => {
   });
   const selectedBrands = query?.brand ? (query.brand as string).split(",") : [];
   const [formState, setFormState] = React.useState<string[]>(selectedBrands);
-  React.useEffect(() => {
+  // Đồng bộ lại khi query.brand đổi (điều chỉnh state lúc render, không effect).
+  const [syncedBrand, setSyncedBrand] = React.useState(query?.brand);
+  if (syncedBrand !== query?.brand) {
+    setSyncedBrand(query?.brand);
     setFormState(selectedBrands);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query?.brand]);
+  }
   if (isLoading) return <p>Loading...</p>;
   if (error) return <p>{error.message}</p>;
 
@@ -55,7 +57,7 @@ export const BrandFilter = ({ slug }: { slug?: string }) => {
         {t("text-brands")}
       </h3>
       <div className="mt-2 flex flex-col space-y-4">
-        {items?.map((item: any) => (
+        {items?.map((item) => (
           <CheckBox
             key={item.id}
             label={item.name}

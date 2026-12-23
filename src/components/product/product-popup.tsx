@@ -164,8 +164,10 @@ export default function ProductPopup() {
   );
 
   // Ảnh theo màu đang chọn (colorway) → fallback ảnh product
-  const colorways =
-    (data as { colorways?: ColorwayForAttribute[] })?.colorways ?? [];
+  const colorways = useMemo(
+    () => (data as { colorways?: ColorwayForAttribute[] })?.colorways ?? [],
+    [data],
+  );
   const colorVariationKey = Object.keys(variations || {}).find(isColorVariant);
   const activeColorValue = colorVariationKey
     ? attributes?.[colorVariationKey]
@@ -181,13 +183,19 @@ export default function ProductPopup() {
       }
     }
     return data?.image ? getImageUrl(data.image) : "";
-  }, [colorways, activeColorValue, data?.image]);
+  }, [colorways, activeColorValue, data.image]);
 
   const [delayedImage, setDelayedImage] = useState<string | null>(null);
 
+  // Ảnh đổi ⇒ bật trạng thái loading (điều chỉnh state lúc render, không effect).
+  const [loadingFor, setLoadingFor] = useState<string | null>(null);
+  if (image && loadingFor !== image) {
+    setLoadingFor(image);
+    setLoading(true);
+  }
+
   useEffect(() => {
     if (!image) return;
-    setLoading(true);
     const timeout = setTimeout(() => {
       setDelayedImage(image || "");
     }, 150);

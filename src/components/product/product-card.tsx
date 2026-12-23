@@ -1,5 +1,6 @@
 import cn from "classnames";
-import { useEffect, useState, useMemo, type FC } from "react";
+import { useState, useMemo, type FC } from "react";
+import { useMounted } from "@utils/use-mounted";
 import { useUI } from "@contexts/ui.context";
 import usePrice from "@framework/product/use-price";
 import { Product } from "@framework/types";
@@ -85,9 +86,10 @@ const ProductCard: FC<ProductProps> = ({
   // thay vì "Price: 0" (auth-context sẽ invalidate → refetch có giá thật).
   const priceGated =
     product.product_retail_price == null && product.product_price == null;
-  const [attrImage, setAttrImage] = useState<string[]>([]);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hoverImage, setHoverImage] = useState<string>("");
+  const [hoverSource, setHoverSource] = useState<string>("");
+  const mounted = useMounted();
   const [isHovered, setIsHovered] = useState(false);
   // Ảnh đại diện + swatch chỉ lấy MÀU CÒN HÀNG (suy từ variants có sẵn trong
   // response) — giống cách single/popup lọc OOS. Tránh colorway hết hàng vốn hay
@@ -123,22 +125,24 @@ const ProductCard: FC<ProductProps> = ({
     candidateImages[0] ??
     "";
 
-  useEffect(() => {
-    if (primaryImage) {
-      setHoverImage(primaryImage);
-    }
-  }, [primaryImage]);
+  // Ảnh hover bám primaryImage mỗi khi nó đổi (điều chỉnh state lúc render, không effect);
+  // rê chuột vào thumbnail vẫn ghi đè hoverImage như cũ.
+  if (primaryImage && hoverSource !== primaryImage) {
+    setHoverSource(primaryImage);
+    setHoverImage(primaryImage);
+  }
 
-  useEffect(() => {
-    const imageUrls = getInStockColorways(colorways, variants)
+  // Thumbnail màu chỉ dựng sau mount (SSR + hydrate đầu tiên = rỗng như trước).
+  const attrImage = useMemo(() => {
+    if (!mounted) return [] as string[];
+    return getInStockColorways(colorways, variants)
       .map((cw) => {
         const raw = cw?.image || cw?.main_image || cw?.images?.[0]?.url;
         return raw ? getImageUrl(raw) : null;
       })
       .filter((u): u is string => typeof u === "string" && u.length > 0);
-    setAttrImage(imageUrls);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product?.id]);
+  }, [mounted, product?.id]);
   return (
     <div
       className={cn(
@@ -341,7 +345,7 @@ const ProductCard: FC<ProductProps> = ({
             >
               {attrImage
                 .filter((u) => !!u && !brokenCardUrls.has(u))
-                .map((img: any, index: number) => (
+                .map((img, index: number) => (
                 <div
                   key={index}
                   className="w-auto h-[45px] shadow hover:border hover:border-gray-400 rounded-sm overflow-hidden"

@@ -1,13 +1,13 @@
 
 import { CheckoutItem } from "@components/checkout/checkout-card-item";
 import { CheckoutCardFooterItem } from "./checkout-card-footer-item";
-import { useEffect, useState } from "react";
+import { useMounted } from "@utils/use-mounted";
 import { useTranslation } from "next-i18next";
 import { useCartQuery } from "@framework/carts/get-all-cart";
 
 const CheckoutCard: React.FC = () => {
   const { t } = useTranslation("common");
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const { data } = useCartQuery()
   const items = data?.items
   // Dòng tiền lấy thẳng từ cart API (`ApiCart`): Subtotal là NET (trước VAT) nên
@@ -51,11 +51,6 @@ const CheckoutCard: React.FC = () => {
       price: data?.total,
     },
   ];
-
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
 
   if (!mounted) return null;
   return (

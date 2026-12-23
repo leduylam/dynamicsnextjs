@@ -89,13 +89,19 @@ const CheckoutForm: React.FC = () => {
     });
   }
 
+  // Chưa chọn địa chỉ nào mà đã có danh sách ⇒ mặc định địa chỉ đầu (chỉnh state lúc render).
+  if (deliveryAddress && deliveryAddress.length > 0 && addressId === null) {
+    setAddressId(deliveryAddress[0].id);
+  }
+
+  // Mặc định đó (hoặc mỗi lần addressId đổi) đổ vào form — setValue của react-hook-form là
+  // tác dụng phụ ngoài React nên giữ trong effect, không còn setState trong effect.
   useEffect(() => {
-    if (deliveryAddress && deliveryAddress.length > 0 && addressId === null) {
-      setAddressId(deliveryAddress[0].id);
-      populateFromAddress(deliveryAddress[0]);
-    }
+    const a =
+      addressId != null ? deliveryAddress?.find((x) => x.id === addressId) : undefined;
+    if (a) populateFromAddress(a);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deliveryAddress, addressId]);
+  }, [addressId]);
 
   const handleChangeRadios = (id: number | null) => {
     setAddressId(id);

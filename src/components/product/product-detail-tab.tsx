@@ -1,39 +1,36 @@
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { prepareTableHTML } from "@utils/prepareHTML";
 import { sanitizeHtml } from "@utils/sanitize-html";
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
+import { useMounted } from "@utils/use-mounted";
 import { motion } from "framer-motion";
 
-export default function ProductDetailTab({ data }: any) {
-  // ✅ FIX: Hydration - Initialize với giá trị từ props để đảm bảo server và client giống nhau
-  const [processedContent, setProcessedContent] = useState<string | null>(null);
-  const [features, setFeatures] = useState<any[]>([]);
-  
-  // ✅ FIX: Hydration - Chỉ process content sau khi mount
-  useEffect(() => {
-    if (data?.content) {
-      const html = prepareTableHTML(data?.content);
-      setProcessedContent(html);
+type FeatureGroup = { id: number; title: string; content: string[] };
+
+export default function ProductDetailTab({ data }: { data?: object | null }) {
+  const { content: descriptionRaw, features: featuresRaw, includes } = (data ?? {}) as {
+    content?: string;
+    features?: string;
+    includes?: string;
+  };
+  // ✅ FIX: Hydration - Chỉ process content sau khi mount (SSR + hydrate đầu tiên = rỗng)
+  const mounted = useMounted();
+  const processedContent = useMemo(
+    () => (mounted && descriptionRaw ? prepareTableHTML(descriptionRaw) : null),
+    [mounted, descriptionRaw],
+  );
+  const features = useMemo<FeatureGroup[]>(() => {
+    if (!mounted || !featuresRaw) return [];
+    try {
+      return [{ id: 1, title: "Features", content: JSON.parse(featuresRaw) }];
+    } catch {
+      return [];
     }
-    if (data?.features) {
-      try {
-        const featured = JSON.parse(data.features);
-        setFeatures([
-          {
-            id: 1,
-            title: "Features",
-            content: featured,
-          },
-        ]);
-      } catch {
-        setFeatures([]);
-      }
-    }
-  }, [data]);
-  
+  }, [mounted, featuresRaw]);
+
   // ✅ FIX: Hydration - Memoize allContent để tránh tính toán lại không cần thiết
   const allContent = useMemo(() => 
-    features.flatMap((feature: any) => feature.content || []),
+    features.flatMap((feature) => feature.content || []),
     [features]
   );
   const half = Math.ceil(allContent.length / 2);
@@ -59,7 +56,7 @@ export default function ProductDetailTab({ data }: any) {
               Description
             </Tab>
           )}
-          {data?.includes && (
+          {includes && (
             <Tab
               key="includes"
               as="li"
@@ -69,10 +66,10 @@ export default function ProductDetailTab({ data }: any) {
                   : "tab-li focus-visible:outline-0 focus-visible:outline-transparent"
               }
             >
-              {data.includes ? "Includes" : ""}
+              {includes ? "Includes" : ""}
             </Tab>
           )}
-          {data?.features && (
+          {featuresRaw && (
             <Tab
               key="features"
               as="li"
@@ -82,7 +79,7 @@ export default function ProductDetailTab({ data }: any) {
                   : "tab-li focus-visible:outline-0 focus-visible:outline-transparent"
               }
             >
-              {data.features ? "Features" : ""}
+              {featuresRaw ? "Features" : ""}
             </Tab>
           )}
         </TabList>
@@ -96,11 +93,11 @@ export default function ProductDetailTab({ data }: any) {
               />
             </TabPanel>
           )}
-          {data?.includes && (
+          {includes && (
             <TabPanel key="includes">
               <p
                 className="text-body text-sm lg:text-sm leading-6 lg:leading-8"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(data?.includes) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(includes) }}
                 suppressHydrationWarning
               ></p>
             </TabPanel>
@@ -138,7 +135,7 @@ export default function ProductDetailTab({ data }: any) {
                             ))
                         ) : (
                             <p className="text-body text-sm lg:text-sm leading-6 lg:leading-8"
-                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(data?.includes) }}
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(includes) }}
                             ></p>
                         )}
 

@@ -15,11 +15,12 @@ export const FilteredItem = ({ itemKey, itemValue }: Props) => {
     const currentItem = (query[itemKey]! as string)
       .split(',')
       .filter((i) => i !== itemValue);
-    delete query[itemKey];
+    const { [itemKey]: _removed, ...restQuery } = query;
+    void _removed;
     router.push({
       pathname,
       query: {
-        ...query,
+        ...restQuery,
         ...(!isEmpty(currentItem) ? { [itemKey]: currentItem.join(',') } : {}),
       },
     });

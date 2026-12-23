@@ -1,9 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useMounted } from './use-mounted';
 
 export function useSsrCompatible<T>(newValue: T, initialValue: T) {
-  const [value, setValue] = useState(initialValue);
-  useEffect(() => {
-    setValue(newValue);
-  }, [newValue]);
-  return value;
+  return useMounted() ? newValue : initialValue;
 }
