@@ -1,4 +1,4 @@
-import BannerCard from "@components/common/banner-card";
+import BannerCard, { toBannerCardData } from "@components/common/banner-card";
 import Carousel from "@components/ui/carousel/carousel";
 import { useWindowSize } from "@utils/use-window-size";
 import { SwiperSlide } from "swiper/react";
@@ -6,7 +6,6 @@ import { useSsrCompatible } from "@utils/use-ssr-compatible";
 import React, { useMemo } from "react";
 import { ROUTES } from "@utils/routes";
 import { useBannersQuery } from "@framework/banner/get-banner";
-import { joinMedia } from "@framework/utils/adapt";
 
 interface Props {
   hideProductDescription?: boolean;
@@ -35,27 +34,7 @@ const HeroBlock: React.FC<Props> = React.memo(() => {
   const banners = useMemo(() => {
     if (!data?.item) return [];
 
-    const ratio = 800 / 1800;
-
-    // album.mobile/desktop từ adaptBanner đã là URL tuyệt đối → joinMedia giữ
-    // nguyên (absolute-safe). KHÔNG tự ghép `${siteUrl}/${...}` → double-prefix.
-    return data.item.map((banner) => ({
-      id: banner.id,
-      title: banner.title,
-      slug: banner.url,
-      image: {
-        mobile: {
-          url: joinMedia(banner?.album?.mobile),
-          width: 768,
-          height: Math.round(768 * ratio),
-        },
-        desktop: {
-          url: joinMedia(banner?.album?.desktop),
-          width: 1800,
-          height: 800,
-        },
-      },
-    }));
+    return data.item.map(toBannerCardData);
   }, [data]);
 
   const minSlides = Math.max(

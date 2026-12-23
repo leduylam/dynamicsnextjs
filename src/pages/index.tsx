@@ -1,4 +1,4 @@
-import BannerCard from "@components/common/banner-card";
+import BannerCard, { toBannerCardData } from "@components/common/banner-card";
 import Container from "@components/ui/container";
 import Divider from "@components/ui/divider";
 import HeroBlock from "@containers/hero-block";
@@ -9,7 +9,6 @@ import { GetServerSideProps } from "next";
 import { fetchBrands } from "@framework/brand/get-all-brands";
 import { dehydrate, QueryClient, useQuery } from "@tanstack/react-query";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
-import { joinMedia } from "@framework/utils/adapt";
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 
@@ -26,8 +25,6 @@ const NewArrivalsProductFeed = dynamic(
   },
 );
 
-const BANNER_RATIO = 800 / 1800;
-
 function Home() {
   const { data } = useQuery({
     queryKey: [API_ENDPOINTS.SECOND_BANNER],
@@ -39,23 +36,7 @@ function Home() {
   const banner = useMemo(() => {
     if (!data?.item?.length) return [];
 
-    return data.item.map((banner) => ({
-      id: banner.id,
-      title: banner.title,
-      slug: banner.url,
-      image: {
-        mobile: {
-          url: joinMedia(banner?.album?.mobile),
-          width: 768,
-          height: Math.round(768 * BANNER_RATIO),
-        },
-        desktop: {
-          url: joinMedia(banner?.album?.desktop),
-          width: 1800,
-          height: 800,
-        },
-      },
-    }));
+    return data.item.map(toBannerCardData);
   }, [data]);
 
   return (

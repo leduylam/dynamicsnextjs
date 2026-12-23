@@ -6,6 +6,8 @@ import { LinkProps } from "next/link";
 import { useSsrCompatible } from "@utils/use-ssr-compatible";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import type { Banner } from "@framework/types";
+import { joinMedia } from "@framework/utils/adapt";
 type BannerImageSize = { url: string; width: number; height: number };
 
 /** Banner đã dựng sẵn ảnh mobile/desktop kèm kích thước (hero-block + trang chủ map từ `Banner`). */
@@ -15,6 +17,33 @@ export type BannerCardData = {
   slug: string;
   image: { mobile: BannerImageSize; desktop: BannerImageSize };
 };
+
+const BANNER_RATIO = 800 / 1800;
+
+/**
+ * Map `Banner` (sau `adaptBanner`) → `BannerCardData`. Dùng chung hero-block + trang chủ.
+ * `album.mobile/desktop` đã là URL tuyệt đối → `joinMedia` giữ nguyên (absolute-safe);
+ * KHÔNG tự ghép `${siteUrl}/${...}` → double-prefix.
+ */
+export function toBannerCardData(banner: Banner): BannerCardData {
+  return {
+    id: banner.id,
+    title: banner.title,
+    slug: banner.url,
+    image: {
+      mobile: {
+        url: joinMedia(banner?.album?.mobile),
+        width: 768,
+        height: Math.round(768 * BANNER_RATIO),
+      },
+      desktop: {
+        url: joinMedia(banner?.album?.desktop),
+        width: 1800,
+        height: 800,
+      },
+    },
+  };
+}
 
 interface BannerProps {
   banner: BannerCardData;
