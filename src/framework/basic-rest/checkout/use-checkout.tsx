@@ -19,7 +19,17 @@ export interface CheckoutInputType {
   company?: string | null;
   customerNote?: string;
   saveAddress?: boolean;
+  /** `data.total` của giỏ BE khách đang xem; lệch lúc đặt ⇒ 422 `checkout_total_changed`. */
+  expected_total?: number;
 }
+
+/** 422 báo tổng đã đổi — form xử lý riêng (tải lại giỏ + xác nhận lại), không toast lỗi chung. */
+export const CHECKOUT_TOTAL_CHANGED = "checkout_total_changed";
+export type CheckoutErrorBody = {
+  message?: string;
+  error_code?: string;
+  errors?: Record<string, string[]>;
+};
 
 async function checkout(input: CheckoutInputType) {
   return http.post(API_ENDPOINTS.CHECKOUT, input);
@@ -48,10 +58,8 @@ export const useCheckoutMutation = () => {
       // user bấm Place Order thất bại mà không thấy gì.
       // 422: ưu tiên message đầu của field đầu trong `errors` — `message` tổng của
       // Laravel bị nối hậu tố framework ("... (and 1 more error)") khi ≥2 lỗi.
-      const err = error as AxiosError<{
-        message?: string;
-        errors?: Record<string, string[]>;
-      }>;
+      const err = error as AxiosError<CheckoutErrorBody>;
+      if (err.response?.data?.error_code === CHECKOUT_TOTAL_CHANGED) return;
       const firstFieldError = Object.values(err.response?.data?.errors ?? {}).find(
         (msgs) => Array.isArray(msgs) && typeof msgs[0] === "string" && msgs[0],
       )?.[0];

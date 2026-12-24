@@ -235,5 +235,8 @@
     "tab-featured": "Nổi bật",
     "text-qty": "SL",
     "text-checkout-failed": "Đặt hàng thất bại (HTTP {{status}}). Vui lòng thử lại.",
+    "text-total-changed": "Tổng đơn hàng đã thay đổi",
+    "text-new-total": "Tổng mới",
+    "button-confirm-new-total": "Xác nhận tổng mới",
     "text-checkout-network-error": "Lỗi mạng — vui lòng kiểm tra kết nối. Nếu vẫn lỗi, hãy liên hệ chúng tôi để xác nhận đơn đã được tạo chưa trước khi đặt lại."
 }

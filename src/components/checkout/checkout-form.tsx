@@ -4,7 +4,12 @@ import TextArea from "@components/ui/text-area";
 import {
   useCheckoutMutation,
   CheckoutInputType,
+  CheckoutErrorBody,
+  CHECKOUT_TOTAL_CHANGED,
 } from "@framework/checkout/use-checkout";
+import { useCartQuery } from "@framework/carts/get-all-cart";
+import { number_format } from "src/helpers/my-helper";
+import type { AxiosError } from "axios";
 import { CheckBox } from "@components/ui/checkbox";
 import Button from "@components/ui/button";
 import {
@@ -25,6 +30,9 @@ const CheckoutForm: React.FC = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { mutate: placeOrder, isPending } = useCheckoutMutation();
+  const { data: cart, refetch: refetchCart } = useCartQuery();
+  // Có giá trị = BE báo tổng đã đổi: giỏ đã tải lại, chờ khách xác nhận tổng mới.
+  const [totalChangedMessage, setTotalChangedMessage] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -94,8 +102,17 @@ const CheckoutForm: React.FC = () => {
     }
 
     // input đã đúng contract BE (shipping fields phẳng). Cart server-side.
-    placeOrder(input, {
+    // expected_total = đúng `total` giỏ BE đang hiện ở "Your order" (không tự cộng lại).
+    const payload = cart ? { ...input, expected_total: cart.total } : input;
+    placeOrder(payload, {
+      onError: (error) => {
+        const body = (error as AxiosError<CheckoutErrorBody>).response?.data;
+        if (body?.error_code !== CHECKOUT_TOTAL_CHANGED) return;
+        setTotalChangedMessage(body.message ?? "");
+        void refetchCart();
+      },
       onSuccess: () => {
+        setTotalChangedMessage(null);
         // BE xoá cart items trong checkout — chỉ invalidate để UI cập nhật.
         queryClient.invalidateQueries({ queryKey: [API_ENDPOINTS.CARTS] });
         router.push(ROUTES.ORDERS);
@@ -284,13 +301,27 @@ const CheckoutForm: React.FC = () => {
             placeholderKey={t("forms:placeholder-order-notes")}
             className="relative pt-3 xl:py-6 "
           />
+          {totalChangedMessage !== null && (
+            <div
+              role="alert"
+              className="rounded-md border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-heading"
+            >
+              <p className="font-semibold">{t("common:text-total-changed")}</p>
+              {totalChangedMessage && <p className="mt-1">{totalChangedMessage}</p>}
+              <p className="mt-2 font-semibold">
+                {t("common:text-new-total")}: {number_format(cart?.total ?? 0)}
+              </p>
+            </div>
+          )}
           <div className="flex w-full">
             <Button
               className="w-full sm:w-auto bg-blue-700 hover:bg-blue-600"
               loading={isPending}
               disabled={isPending}
             >
-              {t("common:button-place-order")}
+              {totalChangedMessage !== null
+                ? t("common:button-confirm-new-total")
+                : t("common:button-place-order")}
             </Button>
           </div>
         </div>
