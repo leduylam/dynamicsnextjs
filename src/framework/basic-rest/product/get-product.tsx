@@ -5,6 +5,7 @@ import { unwrap, adaptProductDetail, type RawProduct } from "@framework/utils/ad
 import { QueryFunctionContext, useQuery } from "@tanstack/react-query";
 
 import { usePriceAudienceKey } from "@contexts/auth/auth-context";
+import { PRODUCT_LIST_STALE_TIME } from "./get-all-products";
 
 export const fetchProduct = async ({
   queryKey,
@@ -31,8 +32,9 @@ export const useProductQuery = (slug: string) => {
   return useQuery<Product, Error>({
     queryKey: [API_ENDPOINTS.PRODUCT, { slug }, audience],
     queryFn: fetchProduct,
-    staleTime: 1000 * 60 * 5, // Cache 5 phút
+    // Cùng luật tươi với danh sách (45 giây, quá ngưỡng thì hiện cache + làm mới ngầm khi mount lại /
+    // lấy lại focus): tồn + giá trang chi tiết không cũ quá nửa phút (việc #3412, trước đây 5 phút).
+    staleTime: PRODUCT_LIST_STALE_TIME,
     gcTime: 1000 * 60 * 10, // Giữ cache 10 phút
-    refetchOnWindowFocus: false,
   });
 };
