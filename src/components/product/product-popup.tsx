@@ -226,6 +226,8 @@ export default function ProductPopup() {
                 src={delayedImage}
                 alt={data.name}
                 fill
+                // SP không ảnh ⇒ getImageUrl trả placeholder SVG cục bộ; /_next/image từ chối SVG (400) nên phát thẳng.
+                unoptimized={/\.svg(\?|$)/i.test(delayedImage)}
                 onLoad={() => setLoading(false)}
                 onError={() => setLoading(false)}
                 className={`object-contain transition-opacity duration-300 ${
