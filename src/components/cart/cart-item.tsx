@@ -25,7 +25,7 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
   const { mutate: removeItemFromCart } = useRemoveItemFromCart();
   const unitPrice = getEffectiveCartPrice(item);
   const totalPrice = unitPrice * (item.quantity || 0);
-  // Trần = tồn đã biết của biến thể (dòng giỏ BE không trả tồn — xem cart-stock.ts). Dòng đang giữ
+  // Trần = tồn đã biết của biến thể (`available_stock` BE trả — xem cart-stock.ts). Dòng đang giữ
   // số lớn hơn tồn: KHÔNG tự sửa số của khách, chỉ cảnh báo; BE chặn lúc checkout.
   const knownStock = knownStockOfLine(item);
   // Hai dòng cùng SKU chung một số tồn ⇒ so với TỔNG quantity của SKU (sku_quantity do adapt gắn).

@@ -49,45 +49,12 @@ export function quantityInCart(
   }, 0);
 }
 
-// ---- Gợi ý tồn cho dòng giỏ ----------------------------------------------------------------
-// Dòng giỏ BE trả KHÔNG có số tồn. Trang chi tiết đã có số này nên ghi lại theo biến thể
-// (sessionStorage) để nút tăng ở dòng giỏ dùng; chưa từng mở sản phẩm đó ⇒ không biết ⇒ không chặn.
-const HINT_KEY = "dsc-stock-hints";
-
-const hintKey = (productId: unknown, variantId: unknown) =>
-  variantId != null ? `v${Number(variantId)}` : `p${Number(productId)}`;
-
-function readHints(): Record<string, number> {
-  if (typeof window === "undefined") return {};
-  try {
-    return JSON.parse(window.sessionStorage.getItem(HINT_KEY) || "{}") as Record<string, number>;
-  } catch {
-    return {};
-  }
-}
-
-export function rememberStock(
-  entries: Array<{ productId: unknown; variantId?: unknown; stock: number }>,
-): void {
-  if (typeof window === "undefined" || entries.length === 0) return;
-  try {
-    const hints = readHints();
-    for (const e of entries) hints[hintKey(e.productId, e.variantId)] = e.stock;
-    window.sessionStorage.setItem(HINT_KEY, JSON.stringify(hints));
-  } catch {
-    /* sessionStorage đầy / bị chặn: bỏ qua, chỉ mất gợi ý */
-  }
-}
-
 /**
- * Tồn đã biết của một dòng giỏ. `available_stock` BE (kể cả 0) thắng gợi ý; BE nói `null` = không
- * theo dõi tồn ⇒ không giới hạn (undefined, KHÔNG rơi về gợi ý cũ — gợi ý có thể đã lỗi thời);
- * field vắng hẳn (BE cũ) ⇒ `stock` → gợi ý trang chi tiết → undefined.
+ * Tồn đã biết của một dòng giỏ: `available_stock` BE trả (kể cả 0). BE nói `null` = không theo dõi
+ * tồn ⇒ không giới hạn (undefined). Field vắng ⇒ `stock` của dòng → undefined (= không chặn).
  */
 export function knownStockOfLine(line: LineLike): number | undefined {
   if (line.available_stock === null) return undefined;
   const fromLine = line.available_stock ?? line.stock;
-  if (fromLine != null && Number.isFinite(Number(fromLine))) return Number(fromLine);
-  const hint = readHints()[hintKey(line.product_id, line.variant_id)];
-  return typeof hint === "number" ? hint : undefined;
+  return fromLine != null && Number.isFinite(Number(fromLine)) ? Number(fromLine) : undefined;
 }

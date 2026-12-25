@@ -1,11 +1,10 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useCartMutation } from "@framework/carts/use-cart";
 import { useCartQuery } from "@framework/carts/get-all-cart";
 import {
   availableOf,
   quantityInCart,
   remainingAddable,
-  rememberStock,
 } from "@utils/cart-stock";
 import { useAuth } from "@contexts/auth/auth-context";
 import { getImageUrl } from "@utils/get-image-url";
@@ -218,20 +217,6 @@ export function useProductDetail(
     }
     return undefined;
   }, [selectedVariant, variants.length, product]);
-
-  // Ghi tồn từng biến thể để nút tăng ở dòng giỏ biết trần (dòng giỏ BE không trả tồn).
-  useEffect(() => {
-    if (!productId) return;
-    rememberStock(
-      variants.length > 0
-        ? variants.map((v) => ({
-            productId,
-            variantId: v.id ?? v.uuid,
-            stock: availableOf(v as Record<string, unknown>),
-          }))
-        : [{ productId, stock: availableOf(product as Record<string, unknown>) }],
-    );
-  }, [productId, variants, product]);
 
   // Phần ĐÃ nằm trong giỏ của cùng biến thể phải trừ khỏi tồn mới thêm được.
   const { data: cartData } = useCartQuery();

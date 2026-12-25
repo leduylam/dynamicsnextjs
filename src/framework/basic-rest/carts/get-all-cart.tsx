@@ -145,7 +145,7 @@ function adaptApiItem(apiItem: ApiCartItem): AdaptedCartItem {
         ? (apiItem.options as Record<string, unknown>)
         : {},
     unit: apiItem.unit ?? undefined,
-    // Chỉ chép khi BE có trả field (vắng hẳn = BE cũ ⇒ knownStockOfLine rơi về gợi ý); null giữ nguyên = không giới hạn.
+    // Chỉ chép khi BE có trả field (vắng hẳn ⇒ không chặn); null giữ nguyên = không giới hạn.
     ...(apiItem.available_stock !== undefined
       ? { available_stock: apiItem.available_stock }
       : {}),
