@@ -174,7 +174,11 @@ const ProductCard: FC<ProductProps> = ({
       )}
       onClick={handlePopupView}
       onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        // Rời thẻ ⇒ về ảnh gốc (thumbnail màu chỉ xem tạm khi rê).
+        setHoverImage(primaryImage);
+      }}
       role="button"
       title={product?.name}
     >
