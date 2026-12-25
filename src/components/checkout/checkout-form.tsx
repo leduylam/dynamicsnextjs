@@ -24,11 +24,17 @@ import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { ROUTES } from "@utils/routes";
 import { toast } from "react-toastify";
 import { useTranslation } from "next-i18next";
+import {
+  clearCheckoutDraft,
+  readCheckoutDraft,
+  saveCheckoutDraft,
+} from "@utils/checkout-draft";
 
 const CheckoutForm: React.FC = () => {
   const { t } = useTranslation(["common", "forms"]);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [initialDraft] = useState(readCheckoutDraft);
   const { mutate: placeOrder, isPending } = useCheckoutMutation();
   const { data: cart, refetch: refetchCart } = useCartQuery();
   // Có giá trị = BE báo tổng đã đổi: giỏ đã tải lại, chờ khách xác nhận tổng mới.
@@ -41,15 +47,16 @@ const CheckoutForm: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<CheckoutInputType>({
-    defaultValues: { shippingCountry: "VN", saveAddress: false },
+    // F5 khi đang ở "Other Address": đọc lại bản gõ dở + ghi chú (chỉ có ở client; useForm chỉ lấy lần đầu).
+    defaultValues: { shippingCountry: "VN", saveAddress: false, ...initialDraft },
   });
   const { data: deliveryAddress } = useDeliveryAddressQuery();
   const [isFormVisible, setIsFormVisible] = useState(
-    deliveryAddress ? deliveryAddress.length === 0 : false,
+    initialDraft ? true : deliveryAddress ? deliveryAddress.length === 0 : false,
   );
   const [addressId, setAddressId] = useState<number | null>(null);
   // Đang ở chế độ "Other Address": addressId = null là CHỦ Ý, đừng mặc định lại địa chỉ đầu.
-  const [isOtherAddress, setIsOtherAddress] = useState(false);
+  const [isOtherAddress, setIsOtherAddress] = useState(initialDraft != null);
   // Địa chỉ đang chọn trước khi bấm "Other Address" (Cancel trả về đây) + bản gõ dở của
   // "Other Address" (bấm lại thì giữ bản gõ dở; chưa gõ gì thì form trống).
   const prevAddressIdRef = useRef<number | null>(null);
@@ -113,6 +120,7 @@ const CheckoutForm: React.FC = () => {
       },
       onSuccess: () => {
         setTotalChangedMessage(null);
+        clearCheckoutDraft();
         // BE xoá cart items trong checkout — chỉ invalidate để UI cập nhật.
         queryClient.invalidateQueries({ queryKey: [API_ENDPOINTS.CARTS] });
         router.push(ROUTES.ORDERS);
@@ -133,6 +141,15 @@ const CheckoutForm: React.FC = () => {
     if (a) populateFromAddress(a);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addressId]);
+
+  // Đang ở "Other Address" ⇒ mỗi lần gõ ghi lại các ô của form; thoát chế độ (Cancel) ⇒ xoá.
+  useEffect(() => {
+    if (!isOtherAddress) {
+      clearCheckoutDraft();
+      return;
+    }
+    saveCheckoutDraft(getValues());
+  }, [isOtherAddress, getValues]);
 
   const handleChangeRadios = (id: number | null) => {
     setAddressId(id);
@@ -183,6 +200,8 @@ const CheckoutForm: React.FC = () => {
       </h2>
       <form
         onSubmit={handleSubmit(onSubmit)}
+        // change/input nổi bọt từ mọi ô (kể cả ghi chú) ⇒ ghi lại bản gõ dở khi đang ở "Other Address".
+        onChange={() => isOtherAddress && saveCheckoutDraft(getValues())}
         className="w-full mx-auto flex flex-col justify-center "
         noValidate
       >
