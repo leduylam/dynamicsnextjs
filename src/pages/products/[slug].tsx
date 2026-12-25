@@ -13,6 +13,7 @@ import ProductSingleDetails from "@components/product/product-single-details";
 import RelatedProducts from "@containers/related-products";
 import { fetchProduct } from "@framework/product/get-product";
 import { fetchRelatedProducts } from "@framework/product/get-related-product";
+import { slimProductListPageForSsr } from "@framework/utils/slim-ssr-page";
 
 const BrandBlock = dynamic(() => import("@containers/brand-block"), {
   ssr: true,
@@ -89,12 +90,15 @@ export const getServerSideProps: GetServerSideProps = async ({
     }),
     queryClient.prefetchInfiniteQuery({
       queryKey: [API_ENDPOINTS.RELATED_PRODUCTS, { text: slug }, null],
-      queryFn: ({ pageParam = 1 }) =>
-        fetchRelatedProducts({
-          pageParam,
-          queryKey: [API_ENDPOINTS.RELATED_PRODUCTS, { text: slug }],
-          token: null,
-        }),
+      // Rút gọn thẻ trước khi dehydrate: props SSR của trang chi tiết không được vượt 128 kB.
+      queryFn: async ({ pageParam = 1 }) =>
+        slimProductListPageForSsr(
+          await fetchRelatedProducts({
+            pageParam,
+            queryKey: [API_ENDPOINTS.RELATED_PRODUCTS, { text: slug }],
+            token: null,
+          }),
+        ),
       initialPageParam: 1,
       staleTime: 1000 * 60 * 5,
     }),
