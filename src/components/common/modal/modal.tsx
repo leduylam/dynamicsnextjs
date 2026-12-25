@@ -55,6 +55,15 @@ export default function Modal({
   const modalRootRef = useRef<HTMLDivElement>(null) as DivElementRef;
   const modalInnerRef = useRef<HTMLDivElement>(null) as DivElementRef;
   useOnClickOutside(modalInnerRef, () => closeModal());
+  // Esc đóng modal (cùng hành vi nút close) — chỉ gắn khi modal đang mở.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
   useEffect(() => {
     if (modalInnerRef.current) {
       if (open) {
