@@ -73,8 +73,9 @@ export const PRODUCT_LIST_GC_TIME = 1000 * 60 * 5;
 
 /**
  * Làm mới ngầm một infinite query = gọi lại TỪNG trang đã tải. Trần: chỉ làm mới khi cache ≤ 5 trang
- * (tối đa 5 request mỗi lần quay lại / lấy lại focus); sâu hơn thì coi như tươi tới hết gcTime để không
- * bắn chuỗi request dài — khách cuộn sâu như vậy hiếm, chốt chặn tồn/giá thật vẫn ở BE (giỏ + checkout).
+ * (tối đa 5 request mỗi lần quay lại / lấy lại focus); sâu hơn thì tươi MÃI (`Infinity`) — hết hạn do
+ * gcTime xoá cache, không do staleTime (trước đây dùng gcTime làm staleTime ⇒ sau 5 phút focus lại gọi
+ * MỌI trang, qa #3279 đo 9 request) — để không bắn chuỗi request dài — khách cuộn sâu như vậy hiếm, chốt chặn tồn/giá thật vẫn ở BE (giỏ + checkout).
  */
 export const PRODUCT_LIST_MAX_REFRESH_PAGES = 5;
 
@@ -82,7 +83,7 @@ const productListStaleTime = (query: {
   state: { data?: { pages?: unknown[] } };
 }) =>
   (query.state.data?.pages?.length ?? 0) > PRODUCT_LIST_MAX_REFRESH_PAGES
-    ? PRODUCT_LIST_GC_TIME
+    ? Infinity
     : PRODUCT_LIST_STALE_TIME;
 
 /**
