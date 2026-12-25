@@ -65,7 +65,7 @@ export const footer = {
         {
           id: 4,
           title: 'link-gn-apparel-sizing',
-          path: 'greg-norman-apparel-sizing-chart',
+          path: '/greg-norman-apparel-sizing-chart',
         },
         {
           id: 5,
