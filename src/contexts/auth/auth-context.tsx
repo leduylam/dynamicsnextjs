@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import http from "@framework/utils/http";
 import { API_ENDPOINTS } from "@framework/utils/api-endpoints";
 import { adaptMe, adaptRefresh } from "@framework/utils/adapt";
-import { clearCheckoutDraft } from "@utils/checkout-draft";
 import type { AuthRole, AuthSession, AuthUser } from "@framework/types";
 import {
   getToken,
@@ -297,7 +296,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     } catch {
       // Silent fail
     } finally {
-      clearCheckoutDraft();
       setUser(null);
       setRoles([]);
       setPermissions([]);

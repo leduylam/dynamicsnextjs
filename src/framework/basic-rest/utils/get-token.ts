@@ -1,4 +1,5 @@
 import Cookies from "js-cookie";
+import { clearCheckoutDraft } from "@utils/checkout-draft";
 
 /**
  * Access token sống TRONG BỘ NHỚ, không nằm ở cookie/localStorage (2026-09-03).
@@ -85,6 +86,9 @@ export const clearAuthSession = () => {
 
   if (!isBrowser()) return;
 
+  // Mọi đường mất phiên (nút Logout, 401 hết phiên, refresh hỏng) đều qua đây ⇒
+  // xoá luôn bản gõ dở checkout để máy dùng chung không lộ tên/SĐT/địa chỉ người trước.
+  clearCheckoutDraft();
   Cookies.remove(SESSION_HINT_KEY, { path: "/" });
   Cookies.remove(LEGACY_ACCESS_COOKIE_KEY, { path: "/" });
   Cookies.remove(LEGACY_ACCESS_COOKIE_KEY);
